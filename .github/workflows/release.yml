@@ -25,7 +25,7 @@ jobs:
           bun-version-file: .bun-version
 
       # Node 24 provides the npm CLI used to publish; trusted publishing needs npm >= 11.5.1.
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
           registry-url: https://registry.npmjs.org
