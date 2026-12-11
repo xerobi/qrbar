@@ -1,0 +1,191 @@
+[
+  {
+    "name": "numeric-short",
+    "text": "01234567",
+    "ecc": "M",
+    "maskPattern": -1,
+    "version": 1,
+    "mask": 0,
+    "sha256": "88ee0d88685d91c62d8eab6cbb409036311d26c9a63fc423058b4d4a4d651ebb"
+  },
+  {
+    "name": "numeric-long",
+    "text": "999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
+    "ecc": "L",
+    "maskPattern": -1,
+    "version": 3,
+    "mask": 3,
+    "sha256": "f6861a6707b2498f0a4c2fd492376c1a2b832974e591008718741b87d34fa7cf"
+  },
+  {
+    "name": "alnum-hello",
+    "text": "HELLO WORLD",
+    "ecc": "Q",
+    "maskPattern": -1,
+    "version": 1,
+    "mask": 0,
+    "sha256": "7cb519f187a1f6d6294385b11fd9d65487509b897a600c9c5e6398297cd45222"
+  },
+  {
+    "name": "alnum-url",
+    "text": "HTTPS://EXAMPLE.COM/PATH:1.2",
+    "ecc": "H",
+    "maskPattern": -1,
+    "version": 3,
+    "mask": 6,
+    "sha256": "e4c48260f2adb4260ab772251c24a8b60f464ff87aa135545b96a311f60d737a"
+  },
+  {
+    "name": "byte-ascii",
+    "text": "Hello, world!",
+    "ecc": "L",
+    "maskPattern": -1,
+    "version": 1,
+    "mask": 2,
+    "sha256": "5030ec3a6f91bf7bcc15ae5f16a8a0696f7739d606c980fea64b4170123b4682"
+  },
+  {
+    "name": "byte-ascii-M",
+    "text": "Hello, world!",
+    "ecc": "M",
+    "maskPattern": -1,
+    "version": 1,
+    "mask": 2,
+    "sha256": "60e12c4292e429687bcfde01ea5bbfeb22f28963c13cac92d48e3cbfe60cb21a"
+  },
+  {
+    "name": "byte-url",
+    "text": "https://example.com/some/path?query=value&x=1",
+    "ecc": "M",
+    "maskPattern": -1,
+    "version": 4,
+    "mask": 2,
+    "sha256": "a730ad6de016f44a8e902454b54667b8874171196fbf979fee31b8af746ed69b"
+  },
+  {
+    "name": "byte-long-v10+",
+    "text": "lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text lowercase text ",
+    "ecc": "Q",
+    "maskPattern": -1,
+    "version": 20,
+    "mask": 3,
+    "sha256": "6582a7c9a3107c0f414e9e682b54e06b2866663f1c46c208c3469648be87aa7a"
+  },
+  {
+    "name": "byte-v7-version-info",
+    "text": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "ecc": "L",
+    "maskPattern": -1,
+    "version": 7,
+    "mask": 2,
+    "sha256": "6557a22608cd64aebf4c8bb27299decc53f6e96fcccb173e5fcbcf47207e9703"
+  },
+  {
+    "name": "byte-utf8-bangla",
+    "text": "বাংলা",
+    "ecc": "M",
+    "maskPattern": -1,
+    "version": 2,
+    "mask": 3,
+    "sha256": "e4352ed4f8692a4bd799fa6278f96f54a933f2c0336ae822ea21d84847ca4608"
+  },
+  {
+    "name": "byte-utf8-mixed",
+    "text": "Café ☕ 日本",
+    "ecc": "H",
+    "maskPattern": -1,
+    "version": 3,
+    "mask": 2,
+    "sha256": "5c909396717056b8260430554126d05e746f495430fccb010914bb9e69b91180"
+  },
+  {
+    "name": "mask-0",
+    "text": "forced mask",
+    "ecc": "M",
+    "maskPattern": 0,
+    "version": 1,
+    "mask": 0,
+    "sha256": "ba093050c02ed5b3b330852105df3e6d00bb4fdcc2dfb73c34795df63b9c3a40"
+  },
+  {
+    "name": "mask-1",
+    "text": "forced mask",
+    "ecc": "M",
+    "maskPattern": 1,
+    "version": 1,
+    "mask": 1,
+    "sha256": "d39dbba800e4f79b73e3aaca03177f74a968b21afe755e373e08ec110f24d14b"
+  },
+  {
+    "name": "mask-2",
+    "text": "forced mask",
+    "ecc": "M",
+    "maskPattern": 2,
+    "version": 1,
+    "mask": 2,
+    "sha256": "6caf69ccf0cd3c63f0ad4160501821f93402f41f20e1748ed2c552e95cb9487b"
+  },
+  {
+    "name": "mask-3",
+    "text": "forced mask",
+    "ecc": "M",
+    "maskPattern": 3,
+    "version": 1,
+    "mask": 3,
+    "sha256": "0f5e312166a2d63b21dfb9a0851f55864a09bf5d651d3ea0f00d9510fa69f171"
+  },
+  {
+    "name": "mask-4",
+    "text": "forced mask",
+    "ecc": "M",
+    "maskPattern": 4,
+    "version": 1,
+    "mask": 4,
+    "sha256": "80254e02245b90cbc4c2970a708e6f5774153a0f9559da494a09a29909d1c40b"
+  },
+  {
+    "name": "mask-5",
+    "text": "forced mask",
+    "ecc": "M",
+    "maskPattern": 5,
+    "version": 1,
+    "mask": 5,
+    "sha256": "cf867cb0b53d597b5e6e48b29ed14c1bac1876563ceadc2af2fa00cd854175f0"
+  },
+  {
+    "name": "mask-6",
+    "text": "forced mask",
+    "ecc": "M",
+    "maskPattern": 6,
+    "version": 1,
+    "mask": 6,
+    "sha256": "df71c9d7a5ad1183b48c1213b4b926301f9d1dbe514ef0da1e936167e97b61b1"
+  },
+  {
+    "name": "mask-7",
+    "text": "forced mask",
+    "ecc": "M",
+    "maskPattern": 7,
+    "version": 1,
+    "mask": 7,
+    "sha256": "4955a16891befdd4d65f3b5d9b30f2b340dd669d320db87da11f7979ddd00c78"
+  },
+  {
+    "name": "v40-L",
+    "text": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+    "ecc": "L",
+    "maskPattern": -1,
+    "version": 40,
+    "mask": 1,
+    "sha256": "305e9bf5be647fc7ed44f39dbe1b67421449a493d441e9e898ed6f9dbe132e00"
+  },
+  {
+    "name": "v25-alnum",
+    "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "ecc": "M",
+    "maskPattern": -1,
+    "version": 23,
+    "mask": 2,
+    "sha256": "946e47faedc1e76cb09b167a0504c10a0df6a2040d084b8f9fc0507dae69e26a"
+  }
+]

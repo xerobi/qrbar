@@ -1,0 +1,61 @@
+# Publishes to npm with trusted publishing (OIDC): no npm token is stored anywhere.
+#
+# IMPORTANT: the workflow file name must stay `release.yml`; it is part of the trust
+# configuration on npmjs.com. Pushing a tag like `v1.2.3` triggers it.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub release
+      id-token: write # OIDC token for npm trusted publishing and provenance
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+
+      # Node 24 provides the npm CLI used to publish; trusted publishing needs npm >= 11.5.1.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Check the tag matches package.json
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${version}"
+            exit 1
+          fi
+
+      - run: bun install --frozen-lockfile
+      - run: bun run verify
+
+      - name: Ensure npm supports trusted publishing
+        run: |
+          npm install --global npm@^11.5.1
+          npm --version
+
+      - name: Publish to npm
+        run: |
+          if [[ "${GITHUB_REF_NAME}" == *-* ]]; then tag=next; else tag=latest; fi
+          npm publish --access public --tag "$tag"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=""
+          if [[ "${GITHUB_REF_NAME}" == *-* ]]; then flags="--prerelease"; fi
+          gh release create "${GITHUB_REF_NAME}" --verify-tag --generate-notes $flags

@@ -1,0 +1,71 @@
+{
+  "name": "@xerobi/qrbar",
+  "version": "1.1.1",
+  "description": "Zero-dependency QR code and barcode generator for any runtime: SVG, PNG, Unicode and ANSI output, typed QR payloads (Wi-Fi, vCard, events…), and a CLI.",
+  "keywords": [
+    "qr",
+    "qrcode",
+    "qr-code",
+    "barcode",
+    "ean13",
+    "upc",
+    "code128",
+    "code39",
+    "svg",
+    "png",
+    "wifi",
+    "vcard",
+    "cli",
+    "zero-dependency"
+  ],
+  "homepage": "https://github.com/xerobi/qrbar#readme",
+  "bugs": "https://github.com/xerobi/qrbar/issues",
+  "license": "MIT",
+  "author": "Xerobi Labs <support@xerobi.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xerobi/qrbar.git"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "qrbar": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "packageManager": "bun@1.4.5",
+  "scripts": {
+    "build": "bun run scripts/build.ts",
+    "check": "biome check .",
+    "check:ci": "biome ci .",
+    "fix": "biome check --write .",
+    "format": "biome format --write .",
+    "lint": "biome lint .",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "prepublishOnly": "bun run build",
+    "smoke": "node scripts/smoke.mjs",
+    "test": "bun test",
+    "typecheck": "tsc -p tsconfig.json",
+    "verify": "bun run check:ci && bun run typecheck && bun test && bun run build && bun run smoke"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/bun": "1.4.5",
+    "typescript": "7.0.2"
+  }
+}
