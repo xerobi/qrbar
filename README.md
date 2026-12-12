@@ -1,15 +1,17 @@
 # @xerobi/qrbar
 
-QR codes and barcodes for any JavaScript runtime. **Zero dependencies.** SVG, PNG, Unicode and ANSI output, ready-made payloads for Wi-Fi, vCard, calendar events and more, and a command-line tool.
+QR codes and barcodes for any JavaScript runtime: **generate and read them, with zero dependencies.** SVG, PNG, Unicode and ANSI output, ready-made payloads for Wi-Fi, vCard, calendar events and more, a reader with error correction, and a command-line tool.
 
 ```sh
 npx @xerobi/qrbar wifi --ssid "Home" --password "hunter22" -o wifi.png
+npx @xerobi/qrbar read wifi.png
 ```
 
 - **QR Code** (Model 2): versions 1-40, all four error-correction levels, numeric/alphanumeric/byte modes with automatic mode switching, optional UTF-8 ECI.
 - **QR types**: URL, Wi-Fi, email, phone, SMS, WhatsApp, geo location, vCard, MeCard, calendar event, crypto payment, authenticator (OTP), SEPA payment (EPC).
 - **Barcodes**: Code 128, Code 39, Code 93, EAN-13, EAN-8, UPC-A, UPC-E, Interleaved 2 of 5, ITF-14, Codabar.
 - **Output**: SVG, PNG (no canvas, no native code), Unicode/ANSI for terminals, `data:` URLs.
+- **Reading**: decode QR codes (any rotation, perspective, damage within the error-correction limit) and all of the barcodes above, from raw pixels or a PNG file.
 - **Universal**: the library uses no Node or Bun APIs, so it runs in browsers, Cloudflare Workers, Deno, Bun and Node.
 - **Typed**: written in TypeScript, ships declarations.
 
@@ -169,6 +171,57 @@ All renderers accept `border` (quiet zone in modules; **default 4 for QR, 10 for
 - Use `ecc: 'Q'` or `'H'` if the code will be printed on something that may wear, or overlaid with a logo. Use `L` or `M` for screens.
 - For contact details, `mecard` gives a smaller (so easier to scan) code than `vcard`.
 
+## Reading codes
+
+The reader is part of the same package and has no dependencies either. It works on pixels, so it runs anywhere: feed it `ImageData` from a `<canvas>`, a camera frame, or a PNG you decode.
+
+```ts
+import { decode, decodeQR, decodeBarcode, decodePNG } from '@xerobi/qrbar'
+
+// In a browser: pixels from a canvas (ImageData works as-is)
+const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height)
+const scan = decode(pixels)           // QR first, then barcodes; null if nothing is found
+
+// In Node, Bun or Deno: decode a PNG file first
+const image = await decodePNG(new Uint8Array(await Bun.file('ticket.png').arrayBuffer()))
+const qr = decodeQR(image)
+if (qr) {
+  qr.text             // 'https://…'
+  qr.bytes            // Uint8Array of the raw payload
+  qr.version          // 1-40
+  qr.ecc              // 'L' | 'M' | 'Q' | 'H'
+  qr.correctedErrors  // codewords repaired by error correction
+  qr.corners          // [topLeft, topRight, bottomRight, bottomLeft] in image pixels
+}
+
+const bar = decodeBarcode(image)      // { kind: 'barcode', type: 'ean13', text: '5901234123457' }
+```
+
+| Function | Returns |
+| --- | --- |
+| `decode(image, options?)` | `QrScan \| BarcodeScan \| null`: tries QR, then barcodes |
+| `decodeQR(image, options?)` | `QrScan \| null` |
+| `decodeBarcode(image, options?)` | `BarcodeScan \| null` |
+| `decodePNG(bytes)` | `Promise<{ data, width, height }>` (RGBA), using the platform's `DecompressionStream` |
+
+`image` is any `{ data, width, height }`: RGBA (like `ImageData`), RGB, or one byte per pixel for grayscale.
+
+| Option | Applies to | Description |
+| --- | --- | --- |
+| `invert` | both | `'auto'` (default) also tries light-on-dark codes when the normal pass finds nothing; `'never'`; `'only'` |
+| `types` | barcodes | Restrict reading to some symbologies, e.g. `['ean13', 'code128']` |
+| `upscale` | both | Retry on enlarged copies for very small codes (default `true`). Set `false` for live video frames |
+
+**What it handles.** QR codes at any rotation, with perspective distortion, uneven lighting, blur, noise, JPEG artifacts, low contrast and light-on-dark printing, down to about two pixels per module (and smaller with `upscale`). Damaged symbols are repaired with Reed-Solomon error correction, and `correctedErrors` tells you how much was repaired. Byte, numeric, alphanumeric, Kanji and ECI segments are decoded; text that is not valid UTF-8 falls back to ISO-8859-1, as the standard specifies. All ten barcode types above are read, upright, upside down or turned 90 degrees (small tilts are tolerated). Barcodes need their standard quiet zone on both sides.
+
+**What it does not handle.** Micro QR, mirrored QR codes, and barcodes at arbitrary angles (only multiples of 90 degrees plus small tilts). Several codes in one image: the first readable one is returned. JPEG and other formats are not decoded by this package; in a browser use a canvas, elsewhere decode the image with the tool of your choice and pass the pixels in.
+
+**Never wrong, sometimes silent.** QR results are verified by error-correction checksums, and barcode results by check digits, quiet-zone checks and agreement between several scan lines. When a code cannot be read reliably the reader returns `null` rather than guessing.
+
+**Speed.** A frame containing a code is typically read in a few milliseconds. A frame with no code costs more, roughly 25-300 ms at 640-1280 px with `upscale: false` (the retry ladder for tiny codes multiplies that), so for live scanning pass `{ upscale: false }` and sample a few frames per second.
+
+**Accuracy.** On 719 images of codes produced by independent encoders (segno, zxing-cpp) and degraded in 21 ways, the QR reader decoded 708 (98.5%) with no wrong results; zxing-cpp decoded 683 of the same set. On 200 barcode images (zxing-cpp, python-barcode) it decoded 194 (97%) with no wrong results. It never returned a result for 183 images of noise, stripes and checkerboards, nor when QR codes were fed to the barcode reader and the reverse. Treat these as a guide, not a guarantee: the reader is solid but less battle-tested than ZXing, and the remaining failures are extreme cases (strong warping combined with noise, codes under 2 pixels per module, large areas painted over).
+
 ## CLI
 
 ```sh
@@ -192,6 +245,10 @@ qrbar otp --secret JBSWY3DPEHPK3PXP --account me@x.co --issuer Xerobi
 qrbar barcode ean13 590123412345 -o ean.svg
 qrbar barcode code128 "Hello-123" -f terminal
 qrbar types                                        # list QR types and barcode types
+
+qrbar read ticket.png                              # print what a QR code or barcode says
+qrbar read ticket.png --json                       # type, text, version, corners, ...
+cat ticket.png | qrbar read -                      # from stdin
 ```
 
 | Flag                                             | Meaning                                                                                               |
@@ -203,7 +260,7 @@ qrbar types                                        # list QR types and barcode t
 | `--ecc`, `--boost-ecc`, `--min-version`, `--eci` | QR options                                                                                            |
 | `--checksum`                                     | Add a check character (Code 39, ITF)                                                                  |
 
-PNG data is never written to a terminal; use `-o`. Exit codes: `0` success, `1` the data cannot be encoded, `2` usage error.
+PNG data is never written to a terminal; use `-o`. `qrbar read` accepts PNG files only. Exit codes: `0` success, `1` the data cannot be encoded or no code was found, `2` usage error.
 
 ## Error handling
 
@@ -246,11 +303,13 @@ bun run smoke          # exercise the built package on Node
 bun run verify         # everything above, as CI does
 ```
 
-The only dev dependencies are Biome, TypeScript (type-checking and `.d.ts` output) and the Bun types. There are no runtime dependencies, and there must not be any: the library has to stay runtime-agnostic, so `src/` (apart from `src/cli.ts`) must not import Node or Bun built-ins. `bun run smoke` enforces this.
+The only dev dependencies are Biome, TypeScript (type-checking and `.d.ts` output) and the Bun types. There are no runtime dependencies, and there must not be any: the library has to stay runtime-agnostic, so `src/` (apart from `src/cli.ts`) must not import Node or Bun built-ins. `bun run smoke` enforces this. (The PNG decoder uses the web-standard `DecompressionStream`, which Node 18+, Bun, Deno and browsers all provide.)
 
 ### How output is verified
 
 Unit tests cover structure, capacity limits, validation and exact payload strings. Beyond that, the encoders were checked against independent software: every QR configuration and every barcode type was decoded with ZXing (zxing-cpp), the PNG encoder's output was decoded from real image bytes, and EAN/UPC/Code 39 bit patterns were compared with an unrelated encoder (python-barcode). Golden hashes in `test/fixtures` guard QR output against regressions.
+
+The reader is checked the other way round: `test/fixtures/read` holds images made by independent encoders (segno, zxing-cpp, python-barcode), rotated, warped, noisy, blurred, shadowed, JPEG-compressed and inverted, and the tests also round-trip everything this package generates, inject damage to prove error correction works, and check that noise never decodes to anything.
 
 ## Releasing
 

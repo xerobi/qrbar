@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import pkg from '../package.json'
+import { renderPNG } from '../src/index.ts'
 
 function cli(args: string[], stdin?: string) {
   const proc = Bun.spawnSync([process.execPath, 'src/cli.ts', ...args], {
@@ -89,5 +90,49 @@ describe('cli', () => {
     expect(cli(['barcode', 'bogus', '1']).code).toBe(2)
     expect(cli(['wifi']).code).toBe(2)
     expect(cli(['qr', 'x', '-f', 'bmp']).code).toBe(2)
+  })
+})
+
+describe('cli read', () => {
+  const dir = () => mkdtempSync(join(tmpdir(), 'qrbar-read-'))
+
+  test('reads back what it generates', () => {
+    const d = dir()
+    try {
+      const qr = join(d, 'qr.png')
+      const bar = join(d, 'bar.png')
+      cli(['wifi', '--ssid', 'Home', '--password', 'pw', '-o', qr])
+      cli(['barcode', 'ean13', '590123412345', '-o', bar, '--size', '3'])
+      expect(cli(['read', qr]).out.trim()).toBe('WIFI:T:WPA;S:Home;P:pw;;')
+      expect(cli(['read', bar]).out.trim()).toBe('5901234123457')
+      const json = JSON.parse(cli(['read', bar, '--json']).out)
+      expect(json).toMatchObject({ kind: 'barcode', type: 'ean13', text: '5901234123457' })
+      const qrJson = JSON.parse(cli(['read', qr, '--json']).out)
+      expect(qrJson).toMatchObject({ kind: 'qr', version: 2, ecc: 'M' })
+    } finally {
+      rmSync(d, { recursive: true })
+    }
+  })
+
+  test('reads from stdin', () => {
+    const png = renderPNG('from stdin')
+    const proc = Bun.spawnSync([process.execPath, 'src/cli.ts', 'read', '-'], {
+      cwd: join(import.meta.dir, '..'),
+      stdin: png,
+    })
+    expect(proc.stdout.toString().trim()).toBe('from stdin')
+  })
+
+  test('exit codes: 1 when nothing is found, 2 for unusable input', () => {
+    const d = dir()
+    try {
+      const blank = join(d, 'blank.png')
+      Bun.write(blank, renderPNG(' ', { foreground: '#ffffff' }))
+      expect(cli(['read', blank]).code).toBe(1)
+      expect(cli(['read']).code).toBe(2)
+      expect(cli(['read', join(d, 'missing.png')]).code).not.toBe(0)
+    } finally {
+      rmSync(d, { recursive: true })
+    }
   })
 })

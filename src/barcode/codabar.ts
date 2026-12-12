@@ -1,8 +1,8 @@
 import { type EncodedBarcode, fail, widthsToModules } from './common.ts'
 
-const CHARSET = '0123456789-$:/.+ABCD'
+export const CODABAR_CHARSET = '0123456789-$:/.+ABCD'
 /** 7 elements per character (bar, space, …); a set bit is a wide element. */
-const PATTERNS = [
+export const CODABAR_PATTERNS = [
   0x03, 0x06, 0x09, 0x60, 0x12, 0x42, 0x21, 0x24, 0x30, 0x48, 0x0c, 0x18, 0x45, 0x51, 0x54, 0x15,
   0x1a, 0x29, 0x0b, 0x0e,
 ]
@@ -18,13 +18,13 @@ export function encodeCodabar(value: string): EncodedBarcode {
   const framed = /^[A-D].*[A-D]$/.test(upper) && upper.length >= 2
   const text = framed ? upper : `A${upper}B`
   for (const ch of text) {
-    if (!CHARSET.includes(ch)) {
+    if (!CODABAR_CHARSET.includes(ch)) {
       fail(`codabar: unsupported character "${ch}" (allowed: 0-9 - $ : / . + and A-D)`)
     }
   }
   const modules: boolean[] = []
   for (let i = 0; i < text.length; i++) {
-    const bits = PATTERNS[CHARSET.indexOf(text[i] as string)] as number
+    const bits = CODABAR_PATTERNS[CODABAR_CHARSET.indexOf(text[i] as string)] as number
     const widths = Array.from({ length: 7 }, (_, k) => ((bits >> (6 - k)) & 1 ? WIDE : 1))
     widthsToModules(widths, modules)
     if (i < text.length - 1) modules.push(false) // inter-character gap

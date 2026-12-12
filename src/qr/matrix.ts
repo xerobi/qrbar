@@ -41,6 +41,28 @@ const PENALTY_N2 = 3
 const PENALTY_N3 = 40
 const PENALTY_N4 = 10
 
+/** Whether mask pattern `mask` (0-7) flips the data module at column `x`, row `y`. */
+export function maskInverts(mask: number, x: number, y: number): boolean {
+  switch (mask) {
+    case 0:
+      return (x + y) % 2 === 0
+    case 1:
+      return y % 2 === 0
+    case 2:
+      return x % 3 === 0
+    case 3:
+      return (x + y) % 3 === 0
+    case 4:
+      return (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0
+    case 5:
+      return ((x * y) % 2) + ((x * y) % 3) === 0
+    case 6:
+      return (((x * y) % 2) + ((x * y) % 3)) % 2 === 0
+    default:
+      return (((x + y) % 2) + ((x * y) % 3)) % 2 === 0
+  }
+}
+
 function getBit(x: number, i: number): number {
   return (x >>> i) & 1
 }
@@ -195,34 +217,8 @@ export function buildMatrix(
   const applyMask = (mask: number) => {
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
-        let invert: boolean
-        switch (mask) {
-          case 0:
-            invert = (x + y) % 2 === 0
-            break
-          case 1:
-            invert = y % 2 === 0
-            break
-          case 2:
-            invert = x % 3 === 0
-            break
-          case 3:
-            invert = (x + y) % 3 === 0
-            break
-          case 4:
-            invert = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0
-            break
-          case 5:
-            invert = ((x * y) % 2) + ((x * y) % 3) === 0
-            break
-          case 6:
-            invert = (((x * y) % 2) + ((x * y) % 3)) % 2 === 0
-            break
-          default:
-            invert = (((x + y) % 2) + ((x * y) % 3)) % 2 === 0
-        }
         const idx = y * size + x
-        if (types[idx] === ModuleType.Data && invert) modules[idx] ^= 1
+        if (types[idx] === ModuleType.Data && maskInverts(mask, x, y)) modules[idx] ^= 1
       }
     }
   }

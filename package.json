@@ -1,7 +1,7 @@
 {
   "name": "@xerobi/qrbar",
-  "version": "1.1.2",
-  "description": "Zero-dependency QR code and barcode generator for any runtime: SVG, PNG, Unicode and ANSI output, typed QR payloads (Wi-Fi, vCard, events…), and a CLI.",
+  "version": "1.1.1",
+  "description": "Zero-dependency QR code and barcode generator and reader for any runtime: SVG, PNG and terminal output, typed QR payloads (Wi-Fi, vCard, events…), decoding from pixels or PNG with error correction, and a CLI.",
   "keywords": [
     "qr",
     "qrcode",
@@ -16,6 +16,10 @@
     "wifi",
     "vcard",
     "cli",
+    "qr-reader",
+    "qr-scanner",
+    "barcode-reader",
+    "decoder",
     "zero-dependency"
   ],
   "homepage": "https://github.com/xerobi/qrbar#readme",

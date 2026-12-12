@@ -1,7 +1,7 @@
 import { digitWidthsToModules, type EncodedBarcode, fail } from './common.ts'
 
 /** Bar/space widths of the 107 symbols, in modules. Index = symbol value (106 = stop). */
-const PATTERNS = [
+export const CODE128_PATTERNS = [
   '212222',
   '222122',
   '222221',
@@ -193,6 +193,6 @@ export function encodeCode128(value: string): EncodedBarcode {
   values.push(checksum % 103, STOP)
 
   const modules: boolean[] = []
-  for (const v of values) digitWidthsToModules(PATTERNS[v] as string, modules)
+  for (const v of values) digitWidthsToModules(CODE128_PATTERNS[v] as string, modules)
   return { text: value, modules }
 }

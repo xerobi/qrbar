@@ -6,6 +6,8 @@ import {
   BARCODE_TYPES,
   type BarcodeType,
   type ContactOptions,
+  decode,
+  decodePNG,
   encodeBarcode,
   encodeQR,
   payload,
@@ -22,6 +24,7 @@ Usage
   qrbar qr <text>                    QR code from text ("-" or no text reads stdin)
   qrbar barcode <type> <value>       barcode (see "qrbar types")
   qrbar <qr-type> [args] [options]   structured QR code (see below)
+  qrbar read <image.png>             read a QR code or barcode from a PNG ("-" = stdin)
   qrbar types                        list QR types and barcode types
 
 QR types
@@ -63,7 +66,11 @@ Barcode options
   -h, --help             show this help
   -v, --version          show the version
 
+Read options
+      --json             print the full result as JSON (type, text, version, corners, ...)
+
 Examples
+  qrbar read ticket.png
   qrbar qr "https://xerobi.com" -o site.svg
   qrbar wifi --ssid Home --password hunter22 -o wifi.png
   qrbar barcode ean13 590123412345 -f terminal
@@ -105,6 +112,7 @@ const options = {
   'min-version': str,
   eci: flag,
   checksum: flag,
+  json: flag,
   help: { type: 'boolean', short: 'h' },
   version: { type: 'boolean', short: 'v' },
   // QR type fields
@@ -296,7 +304,7 @@ function readStdin(): string {
   return text.replace(/\r?\n$/, '')
 }
 
-function run(argv: string[]): void {
+async function run(argv: string[]): Promise<void> {
   const { values: v, positionals } = parseArgs({ args: argv, options, allowPositionals: true })
   if (v.help || argv.length === 0) {
     process.stdout.write(HELP)
@@ -312,6 +320,31 @@ function run(argv: string[]): void {
     process.stdout.write(
       `QR types:      ${QR_TYPES.join(', ')}, qr (plain text)\nBarcode types: ${BARCODE_TYPES.join(', ')}\n`,
     )
+    return
+  }
+
+  if (command === 'read') {
+    const source = need(rest[0], 'image file')
+    const bytes = new Uint8Array(source === '-' ? readFileSync(0) : readFileSync(source))
+    if (bytes[0] === 0xff && bytes[1] === 0xd8) {
+      throw new UsageError('JPEG is not supported; convert the image to PNG first')
+    }
+    const image = await decodePNG(bytes).catch((error: unknown) => {
+      throw new UsageError(error instanceof Error ? error.message : String(error))
+    })
+    const scan = decode(image, { invert: v.invert ? 'only' : 'auto' })
+    if (!scan) {
+      process.stderr.write('qrbar: no QR code or barcode found\n')
+      process.exitCode = 1
+      return
+    }
+    if (v.json) {
+      const { bytes: raw, ...rest } = scan as typeof scan & { bytes?: Uint8Array }
+      const out = raw ? { ...rest, bytes: Array.from(raw) } : rest
+      process.stdout.write(`${JSON.stringify(out, null, 2)}\n`)
+    } else {
+      process.stdout.write(`${scan.text}\n`)
+    }
     return
   }
 
@@ -394,7 +427,7 @@ function run(argv: string[]): void {
 }
 
 try {
-  run(process.argv.slice(2))
+  await run(process.argv.slice(2))
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error)
   process.stderr.write(`qrbar: ${message}\n`)

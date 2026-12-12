@@ -7,7 +7,7 @@ import {
 } from './common.ts'
 
 /** Narrow/wide patterns of the five elements of each digit. */
-const PATTERNS = [
+export const ITF_PATTERNS = [
   'nnwwn',
   'wnnnw',
   'nwnnw',
@@ -29,8 +29,8 @@ export interface ItfOptions {
 function encodeDigits(text: string): EncodedBarcode {
   const widths: number[] = [1, 1, 1, 1] // start: narrow bar, space, bar, space
   for (let i = 0; i < text.length; i += 2) {
-    const bars = PATTERNS[Number(text[i])] as string
-    const spaces = PATTERNS[Number(text[i + 1])] as string
+    const bars = ITF_PATTERNS[Number(text[i])] as string
+    const spaces = ITF_PATTERNS[Number(text[i + 1])] as string
     for (let k = 0; k < 5; k++) {
       widths.push(bars[k] === 'w' ? WIDE : 1, spaces[k] === 'w' ? WIDE : 1)
     }

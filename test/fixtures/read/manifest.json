@@ -1,0 +1,165 @@
+{
+ "qr": [
+  {
+   "file": "segno-short-M__clean.png",
+   "text": "hello"
+  },
+  {
+   "file": "segno-url-Q__rot45.png",
+   "text": "https://xerobi.com/path?q=1&r=two"
+  },
+  {
+   "file": "segno-bangla-M__rot137.png",
+   "text": "\u0986\u09ae\u09bf \u09ac\u09be\u0982\u09b2\u09be\u09af\u09bc \u0997\u09be\u09a8 \u0997\u09be\u0987"
+  },
+  {
+   "file": "segno-wifi-M__perspective.png",
+   "text": "WIFI:T:WPA;S:MyNet;P:secret123;;"
+  },
+  {
+   "file": "segno-long-M__rot90.png",
+   "text": "The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. "
+  },
+  {
+   "file": "segno-vcard-H__blur2.0.png",
+   "text": "BEGIN:VCARD\nVERSION:3.0\nN:Rahman;Anis;;;\nFN:Anis Rahman\nTEL:+8801700000000\nEND:VCARD"
+  },
+  {
+   "file": "segno-digits-L__lowcontrast.png",
+   "text": "3141592653589793238462643383279502884197169399375105820974944592"
+  },
+  {
+   "file": "segno-url-M__shadow-gradient.png",
+   "text": "https://xerobi.com/path?q=1&r=two"
+  },
+  {
+   "file": "segno-short-Q__jpeg10.png",
+   "text": "hello"
+  },
+  {
+   "file": "segno-wifi-L__tiny1.5pxmod.png",
+   "text": "WIFI:T:WPA;S:MyNet;P:secret123;;"
+  },
+  {
+   "file": "segno-bangla-H__inverted.png",
+   "text": "\u0986\u09ae\u09bf \u09ac\u09be\u0982\u09b2\u09be\u09af\u09bc \u0997\u09be\u09a8 \u0997\u09be\u0987"
+  },
+  {
+   "file": "segno-url-H__damage8pct.png",
+   "text": "https://xerobi.com/path?q=1&r=two"
+  },
+  {
+   "file": "zxing-url__clean.png",
+   "text": "https://xerobi.com/path?q=1&r=two"
+  },
+  {
+   "file": "zxing-wifi__rot15.png",
+   "text": "WIFI:T:WPA;S:MyNet;P:secret123;;"
+  },
+  {
+   "file": "segno-short-H__perspective+rot.png",
+   "text": "hello"
+  },
+  {
+   "file": "segno-cluttered-small.png",
+   "text": "https://xerobi.com/cluttered?id=42"
+  },
+  {
+   "file": "segno-kanji-mode.png",
+   "text": "\u6f22\u5b57\u30c6\u30b9\u30c8\u6f22\u5b57\u30c6\u30b9\u30c8\u6f22\u5b57\u30c6\u30b9\u30c8\u6f22\u5b57\u30c6\u30b9\u30c8\u6f22\u5b57\u30c6\u30b9\u30c8\u6f22\u5b57\u30c6\u30b9\u30c8\u6f22\u5b57\u30c6\u30b9\u30c8\u6f22\u5b57\u30c6\u30b9\u30c8"
+  }
+ ],
+ "barcode": [
+  {
+   "file": "code128-a__clean.png",
+   "type": "code128",
+   "text": "Hello-123"
+  },
+  {
+   "file": "code128-digits__clean.png",
+   "type": "code128",
+   "text": "0123456789"
+  },
+  {
+   "file": "code128-mixed__rot180.png",
+   "type": "code128",
+   "text": "ORD-2026-000123 xyz"
+  },
+  {
+   "file": "code39__clean.png",
+   "type": "code39",
+   "text": "ABC-123 XYZ"
+  },
+  {
+   "file": "code93__clean.png",
+   "type": "code93",
+   "text": "CODE93-TEST"
+  },
+  {
+   "file": "ean13__clean.png",
+   "type": "ean13",
+   "text": "5901234123457"
+  },
+  {
+   "file": "ean13b__shadow.png",
+   "type": "ean13",
+   "text": "4006381333931"
+  },
+  {
+   "file": "ean8__rot90.png",
+   "type": "ean8",
+   "text": "96385074"
+  },
+  {
+   "file": "upca__clean.png",
+   "type": "upca",
+   "text": "042100005264"
+  },
+  {
+   "file": "upce__clean.png",
+   "type": "upce",
+   "text": "04252614"
+  },
+  {
+   "file": "upce1__inverted.png",
+   "type": "upce",
+   "text": "11234555"
+  },
+  {
+   "file": "itf__clean.png",
+   "type": "itf",
+   "text": "1234567890"
+  },
+  {
+   "file": "itf14__noise20.png",
+   "type": "itf14",
+   "text": "12345678901231"
+  },
+  {
+   "file": "codabar__clean.png",
+   "type": "codabar",
+   "text": "A123456B"
+  },
+  {
+   "file": "ean13__embedded.png",
+   "type": "ean13",
+   "text": "5901234123457"
+  },
+  {
+   "file": "code128-a__jpeg25.png",
+   "type": "code128",
+   "text": "Hello-123"
+  },
+  {
+   "file": "pybarcode-code128__clean.png",
+   "type": "code128",
+   "text": "PyBarcode-42"
+  },
+  {
+   "file": "pybarcode-ean13__clean.png",
+   "type": "ean13",
+   "text": "5901234123457"
+  }
+ ],
+ "negative": []
+}

@@ -17,6 +17,16 @@ export type { QrInput, QrOptions, QrResult } from './qr/encode.ts'
 export { encodeQR } from './qr/encode.ts'
 export { ModuleType } from './qr/matrix.ts'
 export type { QrEcc } from './qr/tables.ts'
+export type {
+  BarcodeScan,
+  ImageLike,
+  Point,
+  QrScan,
+  ReadBarcodeOptions,
+  ReadOptions,
+  ReadQrOptions,
+} from './read/index.ts'
+export { decode, decodeBarcode, decodePNG, decodeQR } from './read/index.ts'
 export type { Code, RenderInput, RenderOptions } from './render/input.ts'
 export type { PngOptions } from './render/png.ts'
 export { renderPNG, renderPNGDataURL, svgToDataURL } from './render/png.ts'

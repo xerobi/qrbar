@@ -1,7 +1,7 @@
 import { type EncodedBarcode, fail, widthsToModules } from './common.ts'
 
 /** Narrow (n) / wide (w) pattern of 9 elements: bar, space, bar, … */
-const PATTERNS: Readonly<Record<string, string>> = {
+export const CODE39_PATTERNS: Readonly<Record<string, string>> = {
   '0': 'nnnwwnwnn',
   '1': 'wnnwnnnnw',
   '2': 'nnwwnnnnw',
@@ -48,7 +48,7 @@ const PATTERNS: Readonly<Record<string, string>> = {
   '*': 'nwnnwnwnn',
 }
 
-const CHARSET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%'
+export const CODE39_CHARSET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%'
 const WIDE = 3
 
 export interface Code39Options {
@@ -60,7 +60,7 @@ export interface Code39Options {
 export function encodeCode39(value: string, options: Code39Options = {}): EncodedBarcode {
   if (typeof value !== 'string' || value === '') fail('code39: value must not be empty')
   for (const ch of value) {
-    if (!CHARSET.includes(ch)) {
+    if (!CODE39_CHARSET.includes(ch)) {
       fail(
         `code39: unsupported character "${ch}" (allowed: 0-9 A-Z - . space $ / + %). ` +
           'Use code128 for lowercase or other characters.',
@@ -70,14 +70,14 @@ export function encodeCode39(value: string, options: Code39Options = {}): Encode
   let text = value
   if (options.checksum) {
     let sum = 0
-    for (const ch of value) sum += CHARSET.indexOf(ch)
-    text += CHARSET[sum % 43]
+    for (const ch of value) sum += CODE39_CHARSET.indexOf(ch)
+    text += CODE39_CHARSET[sum % 43]
   }
 
   const modules: boolean[] = []
   const symbols = `*${text}*`
   for (let i = 0; i < symbols.length; i++) {
-    const widths = Array.from(PATTERNS[symbols[i] as string] as string, (c) =>
+    const widths = Array.from(CODE39_PATTERNS[symbols[i] as string] as string, (c) =>
       c === 'w' ? WIDE : 1,
     )
     widthsToModules(widths, modules)

@@ -8,7 +8,7 @@ import {
 } from './common.ts'
 
 /** Left-hand "odd parity" (L) encodings of the digits 0-9. */
-const L = [
+export const EAN_L = [
   '0001101',
   '0011001',
   '0010011',
@@ -22,12 +22,12 @@ const L = [
 ]
 const invert = (bits: string) => bits.replace(/[01]/g, (b) => (b === '0' ? '1' : '0'))
 /** Right-hand (R) encodings: the complement of L. */
-const R = L.map(invert)
+export const EAN_R = EAN_L.map(invert)
 /** Left-hand "even parity" (G) encodings: R reversed. */
-const G = R.map((bits) => [...bits].reverse().join(''))
+export const EAN_G = EAN_R.map((bits) => [...bits].reverse().join(''))
 
 /** Parity of the six left digits of an EAN-13, selected by its first digit. */
-const EAN13_PARITY = [
+export const EAN13_PARITY = [
   'LLLLLL',
   'LLGLGG',
   'LLGGLG',
@@ -40,7 +40,7 @@ const EAN13_PARITY = [
   'LGGLGL',
 ]
 /** Parity of a UPC-E's six digits for number system 0, selected by the check digit (O=L, E=G). */
-const UPCE_PARITY = [
+export const UPCE_PARITY = [
   'EEEOOO',
   'EEOEOO',
   'EEOOEO',
@@ -58,7 +58,7 @@ const CENTER = '01010'
 
 function digitBits(digit: string, parity: 'L' | 'G' | 'R'): string {
   const d = Number(digit)
-  return (parity === 'L' ? L : parity === 'G' ? G : R)[d] as string
+  return (parity === 'L' ? EAN_L : parity === 'G' ? EAN_G : EAN_R)[d] as string
 }
 
 /** EAN-13 (12 digits + generated check digit, or 13 digits with the check digit verified). */
@@ -136,7 +136,7 @@ export function encodeUpcA(value: string): EncodedBarcode {
 }
 
 /** Expands a UPC-E number (system + 6 digits) to its 11-digit UPC-A form, without check digit. */
-function upceToUpcaBody(system: string, six: string): string {
+export function upceToUpcaBody(system: string, six: string): string {
   const [d1, d2, d3, d4, d5, d6] = six as unknown as string[]
   switch (d6) {
     case '0':
