@@ -180,37 +180,37 @@ import { decode, decodeQR, decodeBarcode, decodePNG } from '@xerobi/qrbar'
 
 // In a browser: pixels from a canvas (ImageData works as-is)
 const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height)
-const scan = decode(pixels)           // QR first, then barcodes; null if nothing is found
+const scan = decode(pixels) // QR first, then barcodes; null if nothing is found
 
 // In Node, Bun or Deno: decode a PNG file first
 const image = await decodePNG(new Uint8Array(await Bun.file('ticket.png').arrayBuffer()))
 const qr = decodeQR(image)
 if (qr) {
-  qr.text             // 'https://…'
-  qr.bytes            // Uint8Array of the raw payload
-  qr.version          // 1-40
-  qr.ecc              // 'L' | 'M' | 'Q' | 'H'
-  qr.correctedErrors  // codewords repaired by error correction
-  qr.corners          // [topLeft, topRight, bottomRight, bottomLeft] in image pixels
+  qr.text // 'https://…'
+  qr.bytes // Uint8Array of the raw payload
+  qr.version // 1-40
+  qr.ecc // 'L' | 'M' | 'Q' | 'H'
+  qr.correctedErrors // codewords repaired by error correction
+  qr.corners // [topLeft, topRight, bottomRight, bottomLeft] in image pixels
 }
 
-const bar = decodeBarcode(image)      // { kind: 'barcode', type: 'ean13', text: '5901234123457' }
+const bar = decodeBarcode(image) // { kind: 'barcode', type: 'ean13', text: '5901234123457' }
 ```
 
-| Function | Returns |
-| --- | --- |
-| `decode(image, options?)` | `QrScan \| BarcodeScan \| null`: tries QR, then barcodes |
-| `decodeQR(image, options?)` | `QrScan \| null` |
-| `decodeBarcode(image, options?)` | `BarcodeScan \| null` |
-| `decodePNG(bytes)` | `Promise<{ data, width, height }>` (RGBA), using the platform's `DecompressionStream` |
+| Function                         | Returns                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------------- |
+| `decode(image, options?)`        | `QrScan \| BarcodeScan \| null`: tries QR, then barcodes                              |
+| `decodeQR(image, options?)`      | `QrScan \| null`                                                                      |
+| `decodeBarcode(image, options?)` | `BarcodeScan \| null`                                                                 |
+| `decodePNG(bytes)`               | `Promise<{ data, width, height }>` (RGBA), using the platform's `DecompressionStream` |
 
 `image` is any `{ data, width, height }`: RGBA (like `ImageData`), RGB, or one byte per pixel for grayscale.
 
-| Option | Applies to | Description |
-| --- | --- | --- |
-| `invert` | both | `'auto'` (default) also tries light-on-dark codes when the normal pass finds nothing; `'never'`; `'only'` |
-| `types` | barcodes | Restrict reading to some symbologies, e.g. `['ean13', 'code128']` |
-| `upscale` | both | Retry on enlarged copies for very small codes (default `true`). Set `false` for live video frames |
+| Option    | Applies to | Description                                                                                               |
+| --------- | ---------- | --------------------------------------------------------------------------------------------------------- |
+| `invert`  | both       | `'auto'` (default) also tries light-on-dark codes when the normal pass finds nothing; `'never'`; `'only'` |
+| `types`   | barcodes   | Restrict reading to some symbologies, e.g. `['ean13', 'code128']`                                         |
+| `upscale` | both       | Retry on enlarged copies for very small codes (default `true`). Set `false` for live video frames         |
 
 **What it handles.** QR codes at any rotation, with perspective distortion, uneven lighting, blur, noise, JPEG artifacts, low contrast and light-on-dark printing, down to about two pixels per module (and smaller with `upscale`). Damaged symbols are repaired with Reed-Solomon error correction, and `correctedErrors` tells you how much was repaired. Byte, numeric, alphanumeric, Kanji and ECI segments are decoded; text that is not valid UTF-8 falls back to ISO-8859-1, as the standard specifies. All ten barcode types above are read, upright, upside down or turned 90 degrees (small tilts are tolerated). Barcodes need their standard quiet zone on both sides.
 
