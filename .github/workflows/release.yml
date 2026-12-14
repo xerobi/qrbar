@@ -1,4 +1,5 @@
 # Publishes to npm with trusted publishing (OIDC): no npm token is stored anywhere.
+# Also publishes to GitHub Packages (GitHub's npm registry).
 #
 # IMPORTANT: the workflow file name must stay `release.yml`; it is part of the trust
 # configuration on npmjs.com. Pushing a tag like `v1.2.3` triggers it.
@@ -17,6 +18,7 @@ jobs:
     permissions:
       contents: write # create the GitHub release
       id-token: write # OIDC token for npm trusted publishing and provenance
+      packages: write # publish to GitHub Packages
     steps:
       - uses: actions/checkout@v6
 
@@ -33,7 +35,7 @@ jobs:
 
       - name: Check the tag matches package.json
         run: |
-          version="$(node -p "require('./package.json').version")"
+          version="$(node -p "require('./package.json').version)")"
           if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
             echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${version}"
             exit 1
@@ -47,10 +49,20 @@ jobs:
           npm install --global npm@^11.5.1
           npm --version
 
-      - name: Publish to npm
+      - name: Publish to npmjs.com
         run: |
           if [[ "${GITHUB_REF_NAME}" == *-* ]]; then tag=next; else tag=latest; fi
           npm publish --access public --tag "$tag"
+
+      - name: Publish to GitHub Packages
+        run: |
+          # Configure npm to use GitHub Packages registry
+          npm config set //npm.pkg.github.com/:_authToken=${{ github.token }}
+          npm config set @xerobi:registry=https://npm.pkg.github.com
+
+          # Publish with GitHub Packages scope
+          if [[ "${GITHUB_REF_NAME}" == *-* ]]; then tag=next; else tag=latest; fi
+          npm publish --access public --tag "$tag" --registry=https://npm.pkg.github.com
 
       - name: Create GitHub release
         env:
