@@ -55,14 +55,14 @@ jobs:
           npm publish --access public --tag "$tag"
 
       - name: Publish to GitHub Packages
+        env:
+          NPM_AUTH_TOKEN: ${{ github.token }}
         run: |
-          # Configure npm to use GitHub Packages registry
-          npm config set //npm.pkg.github.com/:_authToken=${{ github.token }}
-          npm config set @xerobi:registry=https://npm.pkg.github.com
-
-          # Publish with GitHub Packages scope
+          # Publish to GitHub Packages using GITHUB_TOKEN for authentication
           if [[ "${GITHUB_REF_NAME}" == *-* ]]; then tag=next; else tag=latest; fi
+          echo "//npm.pkg.github.com/:_authToken=${NPM_AUTH_TOKEN}" > .npmrc
           npm publish --access public --tag "$tag" --registry=https://npm.pkg.github.com
+          rm -f .npmrc
 
       - name: Create GitHub release
         env:
