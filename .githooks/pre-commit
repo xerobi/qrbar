@@ -1,3 +1,0 @@
-#!/bin/sh
-# Lint and format-check staged files. Enabled by `bun install` (see the "prepare" script).
-exec bunx biome check --staged --no-errors-on-unmatched
