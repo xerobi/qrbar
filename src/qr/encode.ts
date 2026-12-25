@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import { buildMatrix, type ModuleType } from './matrix.ts'
 import {
   appendBits,
@@ -16,6 +20,8 @@ import {
   MIN_VERSION,
   type QrEcc,
 } from './tables.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 /** Text, or raw bytes (`Uint8Array` or an array of 0-255 integers). */
 export type QrInput = string | ArrayLike<number>

@@ -1,7 +1,14 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import { describe, expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
+
 import { encodeQR, ModuleType } from '../src/index.ts'
 import golden from './fixtures/qr-golden.json'
+
+//  -----------------------------------------------------------------------------------------------------
 
 const matrixHash = (data: boolean[][]) =>
   createHash('sha256')

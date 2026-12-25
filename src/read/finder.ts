@@ -1,4 +1,10 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import type { BitMatrix, Point } from './image.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 /** A candidate finder pattern (the 1:1:3:1:1 bullseye at three corners of a QR Code). */
 export interface Finder extends Point {

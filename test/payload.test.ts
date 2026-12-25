@@ -1,5 +1,12 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import { describe, expect, test } from 'bun:test'
+
 import { payload } from '../src/index.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 describe('wifi', () => {
   test('WPA network', () => {

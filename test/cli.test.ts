@@ -1,9 +1,16 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import { describe, expect, test } from 'bun:test'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
 import pkg from '../package.json'
 import { renderPNG } from '../src/index.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 function cli(args: string[], stdin?: string) {
   const proc = Bun.spawnSync([process.execPath, 'src/cli.ts', ...args], {

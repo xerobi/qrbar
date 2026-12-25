@@ -1,9 +1,15 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 /**
  * Builds dist/: bundled ESM for the library and the CLI (Bun's bundler),
  * plus type declarations (tsc).
  */
 import { chmodSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+
+//  -----------------------------------------------------------------------------------------------------
 
 const root = new URL('../', import.meta.url).pathname
 const dist = `${root}dist`

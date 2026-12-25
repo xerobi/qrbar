@@ -1,4 +1,10 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import { type EncodedBarcode, fail, widthsToModules } from './common.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 /** Narrow (n) / wide (w) pattern of 9 elements: bar, space, bar, … */
 export const CODE39_PATTERNS: Readonly<Record<string, string>> = {

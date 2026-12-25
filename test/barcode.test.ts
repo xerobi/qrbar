@@ -1,6 +1,13 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import { describe, expect, test } from 'bun:test'
+
 import { BARCODE_TYPES, type BarcodeType, encodeBarcode } from '../src/index.ts'
 import reference from './fixtures/barcode-reference.json'
+
+//  -----------------------------------------------------------------------------------------------------
 
 const bits = (type: BarcodeType, value: string, options = {}) =>
   encodeBarcode(type, value, options)

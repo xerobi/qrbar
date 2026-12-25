@@ -1,6 +1,11 @@
 #!/usr/bin/env node
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import { readFileSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
+
 import pkg from '../package.json' with { type: 'json' }
 import {
   BARCODE_TYPES,
@@ -17,6 +22,8 @@ import {
   renderUnicode,
   renderUnicodeCompact,
 } from './index.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 const HELP = `qrbar ${pkg.version} - QR code and barcode generator
 

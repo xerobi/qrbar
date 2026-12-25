@@ -1,5 +1,11 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import type { BarcodeResult } from '../barcode/index.ts'
 import { encodeQR, type QrInput, type QrOptions, type QrResult } from '../qr/encode.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 /** A symbol ready to render: an encoded QR code or barcode. */
 export type Code = QrResult | BarcodeResult

@@ -1,6 +1,12 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import { type BarcodeScan, decodeBarcode, type ReadBarcodeOptions } from './barcode.ts'
 import type { ImageLike } from './image.ts'
 import { decodeQR, type QrScan, type ReadQrOptions } from './qr.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 export type { BarcodeScan, ReadBarcodeOptions } from './barcode.ts'
 export { decodeBarcode } from './barcode.ts'

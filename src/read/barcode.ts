@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import { CODABAR_CHARSET, CODABAR_PATTERNS } from '../barcode/codabar.ts'
 import { CODE39_PATTERNS } from '../barcode/code39.ts'
 import { CODE93_CHARSET, CODE93_PATTERNS, CODE93_START_STOP } from '../barcode/code93.ts'
@@ -7,6 +11,8 @@ import { EAN_G, EAN_L, EAN_R, EAN13_PARITY, UPCE_PARITY, upceToUpcaBody } from '
 import { BARCODE_TYPES, type BarcodeType } from '../barcode/index.ts'
 import { ITF_PATTERNS } from '../barcode/itf.ts'
 import { type BitMatrix, binarize, type ImageLike, toLuminance, upscale } from './image.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 export interface BarcodeScan {
   readonly kind: 'barcode'

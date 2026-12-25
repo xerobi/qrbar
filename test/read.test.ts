@@ -1,6 +1,11 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+
 import {
   BARCODE_TYPES,
   type BarcodeType,
@@ -18,6 +23,8 @@ import { computeDivisor, computeRemainder } from '../src/qr/reed-solomon.ts'
 import { correctBlock } from '../src/read/rs-decode.ts'
 import pngCodec from './fixtures/png-codec.json'
 import { rasterize, rasterizeBars, rng, rotate } from './helpers.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 const fixtures = join(import.meta.dir, 'fixtures', 'read')
 const manifest = JSON.parse(readFileSync(join(fixtures, 'manifest.json'), 'utf8')) as {

@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import {
   type RenderInput,
   type RenderOptions,
@@ -5,6 +9,8 @@ import {
   resolveSymbol,
   symbolGrid,
 } from './input.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 export interface TextOptions extends RenderOptions {
   /** Lines of bars for a barcode. @default 4 */

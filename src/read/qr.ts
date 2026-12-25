@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import { buildMatrix, ModuleType, maskInverts } from '../qr/matrix.ts'
 import { numCharCountBits, type SegmentMode } from '../qr/segments.ts'
 import {
@@ -19,6 +23,8 @@ import {
   upscale,
 } from './image.ts'
 import { correctBlock } from './rs-decode.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 export interface QrScan {
   readonly kind: 'qr'

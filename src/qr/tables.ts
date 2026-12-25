@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 /**
  * Constant tables and capacity helpers from ISO/IEC 18004 (QR Code Model 2).
  */

@@ -1,4 +1,10 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import { bitsToModules, type EncodedBarcode, fail } from './common.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 export const CODE93_CHARSET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%'
 

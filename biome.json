@@ -1,6 +1,10 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
-  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
   "files": {
     "includes": ["**", "!dist", "!test/fixtures", "!bun.lock", "!coverage"]
   },
@@ -18,7 +22,11 @@
     }
   },
   "assist": {
-    "actions": { "source": { "organizeImports": "on" } }
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
   },
   "linter": {
     "enabled": true,
@@ -41,7 +49,15 @@
   "overrides": [
     {
       "includes": ["scripts/**"],
-      "linter": { "rules": { "suspicious": { "noConsole": "off" } } }
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
     }
-  ]
+  ],
+  "extends": ["@xerobi/biome/configs/recommended"],
+  "plugins": ["@xerobi/biome/presets/recommended", "@xerobi/biome/useImportDivider"]
 }

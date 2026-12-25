@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 // Smoke test of the built package under plain Node (no Bun): run after `bun run build`.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -5,6 +9,8 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
+//  -----------------------------------------------------------------------------------------------------
 
 const root = new URL('../', import.meta.url)
 const lib = await import(new URL('dist/index.js', root))

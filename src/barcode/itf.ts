@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import {
   type EncodedBarcode,
   gs1CheckDigit,
@@ -5,6 +9,8 @@ import {
   widthsToModules,
   withGs1CheckDigit,
 } from './common.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 /** Narrow/wide patterns of the five elements of each digit. */
 export const ITF_PATTERNS = [

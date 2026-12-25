@@ -1,9 +1,15 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 /**
  * Reed-Solomon error correction (decoder) over GF(256), as used by QR Codes:
  * Berlekamp-Massey for the error locator, Chien search for positions, Forney for values.
  */
 
 import { EXP, LOG, multiply } from '../qr/reed-solomon.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 function divide(a: number, b: number): number {
   return a === 0 ? 0 : (EXP[(LOG[a] as number) + 255 - (LOG[b] as number)] as number)

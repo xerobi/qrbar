@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 /**
  * Builders for structured QR Code content ("QR types"): Wi-Fi, vCard, URLs, calendar events…
  *

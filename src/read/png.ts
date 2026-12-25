@@ -1,4 +1,10 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import type { ImageLike } from './image.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 /** Decompresses a zlib stream with the platform's `DecompressionStream` (no library needed). */
 async function inflate(data: Uint8Array): Promise<Uint8Array> {

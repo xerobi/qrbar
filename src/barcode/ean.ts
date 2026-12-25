@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import {
   bitsToModules,
   type EncodedBarcode,
@@ -6,6 +10,8 @@ import {
   requireDigits,
   withGs1CheckDigit,
 } from './common.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 /** Left-hand "odd parity" (L) encodings of the digits 0-9. */
 export const EAN_L = [

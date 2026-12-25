@@ -1,5 +1,10 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import { describe, expect, test } from 'bun:test'
 import { inflateSync } from 'node:zlib'
+
 import {
   encodeBarcode,
   encodeQR,
@@ -11,6 +16,8 @@ import {
   renderUnicodeCompact,
   svgToDataURL,
 } from '../src/index.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 describe('input handling', () => {
   test('renderers accept text, bytes, or an encoded symbol', () => {

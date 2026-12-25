@@ -68,11 +68,13 @@
     "smoke": "node scripts/smoke.mjs",
     "test": "bun test",
     "typecheck": "tsc -p tsconfig.json",
-    "verify": "bun run check:ci && bun run typecheck && bun test && bun run build && bun run smoke"
+    "verify": "bun run check:ci && bun run typecheck && bun test && bun run build && bun run smoke",
+    "lint:plugins": "biome lint --only=plugin ."
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "^2.6.12",
     "@types/bun": "1.4.5",
+    "@xerobi/biome": "^0.2.8",
     "typescript": "7.0.2"
   }
 }

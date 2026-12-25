@@ -1,4 +1,10 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import type { BitMatrix, Point } from './image.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 export type Transform = (x: number, y: number) => Point
 

@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 /**
  * Reed-Solomon error correction over GF(2^8) with the QR Code polynomial 0x11D.
  * Multiplication uses log/antilog tables instead of bit-by-bit arithmetic.

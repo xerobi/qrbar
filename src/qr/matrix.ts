@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 /**
  * Builds the QR Code module grid: function patterns, codeword placement, masking and
  * automatic mask selection (ISO/IEC 18004, Model 2).
@@ -11,6 +15,8 @@ import {
   getNumRawDataModules,
   NUM_ERROR_CORRECTION_BLOCKS,
 } from './tables.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 /** What each module of a symbol is for. Useful for custom styling (e.g. rounded finders). */
 export const ModuleType = {

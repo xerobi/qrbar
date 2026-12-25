@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import { encodeCodabar } from './codabar.ts'
 import { encodeCode39 } from './code39.ts'
 import { encodeCode93 } from './code93.ts'
@@ -6,6 +10,8 @@ import type { BarcodeLabel, EncodedBarcode } from './common.ts'
 import { fail } from './common.ts'
 import { encodeEan8, encodeEan13, encodeUpcA, encodeUpcE } from './ean.ts'
 import { encodeItf, encodeItf14 } from './itf.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 export type { BarcodeLabel }
 

@@ -1,3 +1,7 @@
+# Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+# SPDX-License-Identifier: MIT
+# Author: Anis Afifi
+
 # Publishes to npm with trusted publishing (OIDC): no npm token is stored anywhere.
 # Also publishes to GitHub Packages (GitHub's npm registry).
 #

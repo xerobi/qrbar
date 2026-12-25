@@ -1,4 +1,10 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import { digitWidthsToModules, type EncodedBarcode, fail } from './common.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 /** Bar/space widths of the 107 symbols, in modules. Index = symbol value (106 = stop). */
 export const CODE128_PATTERNS = [

@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 /**
  * Data segments: how text/bytes are packed into bits (numeric, alphanumeric, byte, ECI),
  * including a dynamic-programming segmenter that picks the cheapest mix of modes.

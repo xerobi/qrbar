@@ -1,6 +1,12 @@
+// Copyright (c) 2026 Xerobi Labs (https://xerobi.com)
+// SPDX-License-Identifier: MIT
+// Author: Anis Afifi
+
 import type { BarcodeResult } from '../barcode/index.ts'
 import type { QrResult } from '../qr/encode.ts'
 import { type RenderInput, type RenderOptions, resolveBorder, resolveSymbol } from './input.ts'
+
+//  -----------------------------------------------------------------------------------------------------
 
 export interface SvgOptions extends RenderOptions {
   /** Pixels per module (QR) or per narrow bar (barcode). @default 10 for QR, 2 for barcodes */
