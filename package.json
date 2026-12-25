@@ -78,6 +78,6 @@
     "@types/bun": "1.4.5",
     "@xerobi/biome": "^0.2.8",
     "lefthook": "^2.3.3",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }
