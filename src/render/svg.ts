@@ -4,11 +4,29 @@
 
 import type { BarcodeResult } from '../barcode/index.ts'
 import type { QrResult } from '../qr/encode.ts'
-import { type RenderInput, type RenderOptions, resolveBorder, resolveSymbol } from './input.ts'
+import { type RenderInput, type RenderOptions, resolveBorder } from './input.ts'
+import {
+  hasStyle,
+  type LogoPlacement,
+  layout,
+  resolveStyled,
+  type Shape,
+  type StyleOptions,
+} from './style.ts'
 
 //  -----------------------------------------------------------------------------------------------------
 
-export interface SvgOptions extends RenderOptions {
+export interface SvgLogo extends LogoPlacement {
+  /**
+   * Image URL or `data:` URL placed in the middle of a QR code. Use a `data:` URL if the SVG
+   * will be shown through `<img>`, which does not load external files.
+   */
+  src: string
+}
+
+export interface SvgOptions extends RenderOptions, StyleOptions {
+  /** Logo in the middle of a QR code. Text input then defaults to ECC `H`. */
+  logo?: SvgLogo
   /** Pixels per module (QR) or per narrow bar (barcode). @default 10 for QR, 2 for barcodes */
   moduleSize?: number
   /** Colour of dark modules. @default 'black' */
@@ -80,6 +98,58 @@ function qrSvg(qr: QrResult, o: SvgOptions, foreground: string, background: stri
   return svg.replace('<svg ', `<svg width="${px}" height="${px}" `)
 }
 
+/** Clockwise path of a box with individual corner radii. */
+function shapePath({ x, y, size, radii: [tl, tr, br, bl] }: Shape, border: number): string {
+  const left = x + border
+  const top = y + border
+  const right = left + size
+  const bottom = top + size
+  const arc = (r: number, toX: number, toY: number) =>
+    r > 0 ? `A${num(r)} ${num(r)} 0 0 1 ${num(toX)} ${num(toY)}` : ''
+  return (
+    `M${num(left + tl)} ${num(top)}H${num(right - tr)}${arc(tr, right, top + tr)}` +
+    `V${num(bottom - br)}${arc(br, right - br, bottom)}` +
+    `H${num(left + bl)}${arc(bl, left, bottom - bl)}` +
+    `V${num(top + tl)}${arc(tl, left + tl, top)}Z`
+  )
+}
+
+function styledQrSvg(
+  qr: QrResult,
+  o: SvgOptions,
+  foreground: string,
+  background: string | null,
+): string {
+  const border = resolveBorder(qr, o.border)
+  const total = qr.size + border * 2
+  const { modules, finders, logo } = layout(qr, o)
+  const ringColor = o.cornerColor ?? foreground
+  const centreColor = o.cornerDotColor ?? ringColor
+  const path = (color: string, d: string, extra = '') =>
+    `<path fill="${escapeXml(color)}"${extra} d="${d}"/>`
+
+  let body = path(foreground, modules.map((s) => shapePath(s, border)).join(''))
+  body += path(
+    ringColor,
+    finders.map((f) => shapePath(f.outer, border) + shapePath(f.hole, border)).join(''),
+    ' fill-rule="evenodd"',
+  )
+  body += path(centreColor, finders.map((f) => shapePath(f.centre, border)).join(''))
+
+  if (logo && o.logo) {
+    if (o.logo.background) {
+      const { x, y, size } = logo.clear
+      body += `<rect x="${x + border}" y="${y + border}" width="${size}" height="${size}" fill="${escapeXml(o.logo.background)}"/>`
+    }
+    body += `<image x="${num(logo.x + border)}" y="${num(logo.y + border)}" width="${num(logo.size)}" height="${num(logo.size)}" preserveAspectRatio="xMidYMid meet" href="${escapeXml(o.logo.src)}"/>`
+  }
+
+  const svg = finish(body, total, total, { ...o, responsive: true }, background)
+  if (o.responsive) return svg
+  const px = num(total * (o.moduleSize ?? 10))
+  return svg.replace('<svg ', `<svg width="${px}" height="${px}" `)
+}
+
 function barcodeSvg(
   code: BarcodeResult,
   o: SvgOptions,
@@ -133,7 +203,7 @@ function barcodeSvg(
  * encode as a QR code (QR options such as `ecc` are then honoured).
  */
 export function renderSVG(input: RenderInput, options: SvgOptions = {}): string {
-  const code = resolveSymbol(input, options)
+  const code = resolveStyled(input, options)
   let foreground = options.foreground ?? 'black'
   let background: string | null = options.background === undefined ? 'white' : options.background
   if (background === 'transparent' || background === 'none') background = null
@@ -142,7 +212,7 @@ export function renderSVG(input: RenderInput, options: SvgOptions = {}): string 
     background = foreground
     foreground = swapped
   }
-  return code.kind === 'qr'
-    ? qrSvg(code, options, foreground, background)
-    : barcodeSvg(code, options, foreground, background)
+  if (code.kind !== 'qr') return barcodeSvg(code, options, foreground, background)
+  const draw = hasStyle(options) ? styledQrSvg : qrSvg
+  return draw(code, options, foreground, background)
 }

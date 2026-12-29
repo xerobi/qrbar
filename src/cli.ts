@@ -11,6 +11,8 @@ import {
   BARCODE_TYPES,
   type BarcodeType,
   type ContactOptions,
+  DOT_STYLES,
+  type DotStyle,
   decode,
   decodePNG,
   encodeBarcode,
@@ -60,6 +62,16 @@ Output
       --invert           swap dark and light
       --height <n>       barcode bar height (px for svg/png, lines for text)
       --no-text          omit the human-readable text under a barcode
+
+Style options (QR, svg and png only)
+      --dot-style <s>    square | dots | rounded | classy | classy-rounded | extra-rounded
+      --corner-style <s> shape of the corner rings (same values)
+      --corner-dot-style <s>   shape of the corner centres (same values)
+      --corner-color <color>   --corner-dot-color <color>
+      --logo <file>      centre logo; png output needs a PNG logo (ECC defaults to H)
+      --logo-size <n>    logo width as a fraction of the code (default 0.2)
+      --logo-padding <n> clear space around the logo in modules (default 0.5)
+      --logo-bg <color>  plate behind the logo
 
 QR options
       --ecc <L|M|Q|H>    error correction level (default M)
@@ -114,6 +126,15 @@ const options = {
   invert: flag,
   height: str,
   'no-text': flag,
+  'dot-style': str,
+  'corner-style': str,
+  'corner-dot-style': str,
+  'corner-color': str,
+  'corner-dot-color': str,
+  logo: str,
+  'logo-size': str,
+  'logo-padding': str,
+  'logo-bg': str,
   ecc: str,
   'boost-ecc': flag,
   'min-version': str,
@@ -306,6 +327,57 @@ function pickFormat(v: Values): Format {
   return process.stdout.isTTY && !out ? 'terminal' : 'svg'
 }
 
+const LOGO_TYPES: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  svg: 'image/svg+xml',
+  webp: 'image/webp',
+  gif: 'image/gif',
+}
+
+function styleFlags(v: Values) {
+  const style = (name: 'dot-style' | 'corner-style' | 'corner-dot-style') => {
+    const value = v[name]
+    if (value !== undefined && !(DOT_STYLES as readonly string[]).includes(value)) {
+      throw new UsageError(`unknown --${name} "${value}" (use ${DOT_STYLES.join(', ')})`)
+    }
+    return value as DotStyle | undefined
+  }
+  return {
+    dotStyle: style('dot-style'),
+    cornerStyle: style('corner-style'),
+    cornerDotStyle: style('corner-dot-style'),
+    cornerColor: v['corner-color'],
+    cornerDotColor: v['corner-dot-color'],
+  }
+}
+
+function logoPlacement(v: Values) {
+  return {
+    size: int(v['logo-size'], '--logo-size'),
+    padding: int(v['logo-padding'], '--logo-padding'),
+    background: v['logo-bg'],
+  }
+}
+
+function svgLogo(v: Values) {
+  if (!v.logo) return undefined
+  const type = LOGO_TYPES[v.logo.split('.').pop()?.toLowerCase() ?? '']
+  if (!type) throw new UsageError(`--logo must be a ${Object.keys(LOGO_TYPES).join(', ')} file`)
+  const src = `data:${type};base64,${readFileSync(v.logo).toString('base64')}`
+  return { ...logoPlacement(v), src }
+}
+
+async function pngLogo(v: Values) {
+  if (!v.logo) return undefined
+  const image = await decodePNG(new Uint8Array(readFileSync(v.logo))).catch((error: unknown) => {
+    const reason = error instanceof Error ? error.message : String(error)
+    throw new UsageError(`png output needs a PNG logo (${reason})`)
+  })
+  return { ...logoPlacement(v), image }
+}
+
 function readStdin(): string {
   const text = readFileSync(0, 'utf8')
   return text.replace(/\r?\n$/, '')
@@ -356,9 +428,9 @@ async function run(argv: string[]): Promise<void> {
   }
 
   const qrOptions = {
-    ecc: v.ecc as 'L' | 'M' | 'Q' | 'H' | undefined,
+    ecc: (v.ecc ?? (v.logo ? 'H' : undefined)) as 'L' | 'M' | 'Q' | 'H' | undefined,
     boostEcc: v['boost-ecc'],
-    minVersion: int(v['min-version'], '--min-version'),
+    minVersion: int(v['min-version'], '--min-version') ?? (v.logo ? 2 : undefined),
     eci: v.eci,
   }
   const border = int(v.border, '--border')
@@ -386,11 +458,18 @@ async function run(argv: string[]): Promise<void> {
 
   const format = pickFormat(v)
   const common = { border, invert: v.invert }
+  const styles = styleFlags(v)
+  const styled = Boolean(v.logo) || Object.values(styles).some((x) => x !== undefined)
+  if (styled && format !== 'svg' && format !== 'png') {
+    throw new UsageError('logo and style options need svg or png output (use -f or -o)')
+  }
   let output: string | Uint8Array
   switch (format) {
     case 'svg':
       output = renderSVG(code, {
         ...common,
+        ...styles,
+        logo: svgLogo(v),
         moduleSize: size,
         foreground: v.fg,
         background: v.bg,
@@ -401,6 +480,8 @@ async function run(argv: string[]): Promise<void> {
     case 'png':
       output = renderPNG(code, {
         ...common,
+        ...styles,
+        logo: await pngLogo(v),
         moduleSize: size,
         foreground: v.fg,
         background: v.bg,

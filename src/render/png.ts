@@ -2,17 +2,29 @@
 // SPDX-License-Identifier: MIT
 // Author: Anis Afifi
 
+import type { QrResult } from '../qr/encode.ts'
+import type { ImageLike } from '../read/image.ts'
+import { zlibCompress } from './deflate.ts'
+import { type RenderInput, type RenderOptions, resolveBorder, symbolGrid } from './input.ts'
 import {
-  type RenderInput,
-  type RenderOptions,
-  resolveBorder,
-  resolveSymbol,
-  symbolGrid,
-} from './input.ts'
+  hasStyle,
+  type LogoPlacement,
+  layout,
+  resolveStyled,
+  type Shape,
+  type StyleOptions,
+} from './style.ts'
 
 //  -----------------------------------------------------------------------------------------------------
 
-export interface PngOptions extends RenderOptions {
+export interface PngLogo extends LogoPlacement {
+  /** Logo pixels (RGBA, RGB or gray), for example from `decodePNG` or a canvas `ImageData`. */
+  image: ImageLike
+}
+
+export interface PngOptions extends RenderOptions, StyleOptions {
+  /** Logo in the middle of a QR code. Text input then defaults to ECC `H`. */
+  logo?: PngLogo
   /** Pixels per module (QR) or per narrow bar (barcode). @default 8 for QR, 2 for barcodes */
   moduleSize?: number
   /** Colour of dark modules as `#rgb`, `#rrggbb` or with alpha. @default '#000000' */
@@ -128,6 +140,10 @@ function encodePng(
   if (bg[3] !== 255 || fg[3] !== 255) parts.push(chunk('tRNS', new Uint8Array([bg[3], fg[3]])))
   parts.push(chunk('IDAT', zlibStore(raw)), chunk('IEND', new Uint8Array(0)))
 
+  return assemble(parts)
+}
+
+function assemble(parts: Uint8Array[]): Uint8Array {
   const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
   const out = new Uint8Array(signature.length + parts.reduce((n, p) => n + p.length, 0))
   out.set(signature, 0)
@@ -139,18 +155,167 @@ function encodePng(
   return out
 }
 
+/** Whether a point is inside a box with individual corner radii, as a signed distance. */
+function distance(px: number, py: number, x: number, y: number, size: number, radii: number[]) {
+  const [tl, tr, br, bl] = radii as [number, number, number, number]
+  const right = x + size
+  const bottom = y + size
+  if (px < x + tl && py < y + tl) return Math.hypot(px - x - tl, py - y - tl) - tl
+  if (px > right - tr && py < y + tr) return Math.hypot(px - right + tr, py - y - tr) - tr
+  if (px > right - br && py > bottom - br) {
+    return Math.hypot(px - right + br, py - bottom + br) - br
+  }
+  if (px < x + bl && py > bottom - bl) return Math.hypot(px - x - bl, py - bottom + bl) - bl
+  return Math.max(x - px, px - right, y - py, py - bottom)
+}
+
+/** Draws `color` over one pixel with the given coverage (0-1). */
+function blend(out: Uint8Array, at: number, color: ArrayLike<number>, coverage: number): void {
+  const a = ((color[3] as number) / 255) * coverage
+  if (a <= 0) return
+  const under = (out[at + 3] as number) / 255
+  const alpha = a + under * (1 - a)
+  for (let i = 0; i < 3; i++) {
+    out[at + i] = Math.round(
+      ((color[i] as number) * a + (out[at + i] as number) * under * (1 - a)) / alpha,
+    )
+  }
+  out[at + 3] = Math.round(alpha * 255)
+}
+
+/** Draws the logo fitted into a square, keeping its aspect ratio, with area sampling. */
+function drawLogo(
+  out: Uint8Array,
+  stride: number,
+  image: ImageLike,
+  x: number,
+  y: number,
+  size: number,
+): void {
+  const { data, width, height } = image
+  const channels = data.length / (width * height)
+  if (![1, 3, 4].includes(channels)) {
+    throw new RangeError('logo.image data does not match its width and height')
+  }
+  const scale = size / Math.max(width, height)
+  const left = x + (size - width * scale) / 2
+  const top = y + (size - height * scale) / 2
+  const samples = Math.min(8, Math.max(2, Math.ceil(1 / scale)))
+  const source = [0, 0, 0, 255]
+
+  for (let py = Math.floor(top); py < Math.ceil(top + height * scale); py++) {
+    for (let px = Math.floor(left); px < Math.ceil(left + width * scale); px++) {
+      const sum = [0, 0, 0, 0]
+      for (let j = 0; j < samples; j++) {
+        for (let i = 0; i < samples; i++) {
+          const sx = Math.floor((px + (i + 0.5) / samples - left) / scale)
+          const sy = Math.floor((py + (j + 0.5) / samples - top) / scale)
+          if (sx < 0 || sy < 0 || sx >= width || sy >= height) continue
+          const p = (sy * width + sx) * channels
+          const a = channels === 4 ? (data[p + 3] as number) : 255
+          for (let c = 0; c < 3; c++) {
+            sum[c] = (sum[c] as number) + (data[p + (channels === 1 ? 0 : c)] as number) * a
+          }
+          sum[3] = (sum[3] as number) + a
+        }
+      }
+      const alpha = sum[3] as number
+      if (alpha === 0) continue
+      for (let c = 0; c < 3; c++) source[c] = (sum[c] as number) / alpha
+      blend(out, py * stride + 1 + px * 4, source, alpha / (255 * samples * samples))
+    }
+  }
+}
+
+/** Renders a styled QR code as an anti-aliased 8-bit RGBA PNG. */
+function styledPng(
+  qr: QrResult,
+  options: PngOptions,
+  border: number,
+  scale: number,
+  fg: Rgba,
+  bg: Rgba,
+): Uint8Array {
+  const { modules, finders, logo } = layout(qr, options)
+  const ring = options.cornerColor ? parseColor(options.cornerColor, 'cornerColor') : fg
+  const centre = options.cornerDotColor
+    ? parseColor(options.cornerDotColor, 'cornerDotColor')
+    : ring
+  const width = (qr.size + border * 2) * scale
+  const stride = width * 4 + 1 // each row starts with filter byte 0
+  const raw = new Uint8Array(stride * width)
+  for (let y = 0; y < width; y++) {
+    for (let x = 0; x < width; x++) raw.set(bg, y * stride + 1 + x * 4)
+  }
+
+  const fill = (shape: Shape, color: Rgba, hole?: Shape) => {
+    const toPixels = (s: Shape) => ({
+      x: (s.x + border) * scale,
+      y: (s.y + border) * scale,
+      size: s.size * scale,
+      radii: s.radii.map((r) => r * scale),
+    })
+    const outer = toPixels(shape)
+    const inner = hole && toPixels(hole)
+    const cover = (px: number, py: number, s: typeof outer) =>
+      Math.min(1, Math.max(0, 0.5 - distance(px, py, s.x, s.y, s.size, s.radii)))
+    for (let y = outer.y; y < outer.y + outer.size; y++) {
+      for (let x = outer.x; x < outer.x + outer.size; x++) {
+        let coverage = cover(x + 0.5, y + 0.5, outer)
+        if (inner) coverage -= cover(x + 0.5, y + 0.5, inner)
+        blend(raw, y * stride + 1 + x * 4, color, coverage)
+      }
+    }
+  }
+
+  for (const shape of modules) fill(shape, fg)
+  for (const finder of finders) {
+    fill(finder.outer, ring, finder.hole)
+    fill(finder.centre, centre)
+  }
+  if (logo && options.logo) {
+    if (options.logo.background) {
+      const { x, y, size } = logo.clear
+      fill(
+        { x, y, size, radii: [0, 0, 0, 0] },
+        parseColor(options.logo.background, 'logo.background'),
+      )
+    }
+    drawLogo(
+      raw,
+      stride,
+      options.logo.image,
+      (logo.x + border) * scale,
+      (logo.y + border) * scale,
+      logo.size * scale,
+    )
+  }
+
+  const ihdr = new Uint8Array([...u32(width), ...u32(width), 8, 6, 0, 0, 0])
+  return assemble([
+    chunk('IHDR', ihdr),
+    chunk('IDAT', zlibCompress(raw, [4, stride], adler32(raw))),
+    chunk('IEND', new Uint8Array(0)),
+  ])
+}
+
 /**
  * Renders a QR code or barcode as PNG bytes. Needs no canvas or native code.
  * Barcode PNGs contain the bars only; use {@link renderSVG} for human-readable text.
  */
 export function renderPNG(input: RenderInput, options: PngOptions = {}): Uint8Array {
-  const code = resolveSymbol(input, options)
+  const code = resolveStyled(input, options)
   const border = resolveBorder(code, options.border)
   const moduleSize = Math.floor(options.moduleSize ?? (code.kind === 'qr' ? 8 : 2))
   if (!(moduleSize >= 1)) throw new RangeError('moduleSize must be at least 1')
   const fg = parseColor(options.foreground ?? '#000000', 'foreground')
   const bg = parseColor(options.background ?? '#ffffff', 'background')
   const invert = options.invert ?? false
+  if (code.kind === 'qr' && hasStyle(options)) {
+    // `invert` swaps foreground and background; a transparent side becomes white, as in SVG.
+    const light: Rgba = bg[3] === 0 ? [255, 255, 255, 255] : bg
+    return styledPng(code, options, border, moduleSize, invert ? light : fg, invert ? fg : bg)
+  }
   if (code.kind === 'qr') {
     return encodePng(symbolGrid(code, border, invert, 0), moduleSize, moduleSize, fg, bg)
   }
