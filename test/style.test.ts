@@ -101,3 +101,17 @@ describe('styled QR codes', () => {
 test('a logo on very short text picks a symbol with room for it', async () => {
   expect(await read(renderPNG('hi', { logo: { image: logo } }))).toBe('hi')
 })
+
+test('logo.radius rounds the logo corners', async () => {
+  const at = async (radius: number) => {
+    const png = await decodePNG(renderPNG(TEXT, { moduleSize: 10, logo: { image: logo, radius } }))
+    const qr = encodeQR(TEXT, { ecc: 'H' })
+    const corner = Math.ceil((4 + qr.size * 0.4) * 10) + 1
+    return png.data[(corner * png.width + corner) * 4]
+  }
+  expect(await at(0)).toBe(40) // logo colour
+  expect(await at(0.5)).toBe(255) // cut away
+  expect(renderSVG(TEXT, { logo: { src: 'a' } })).toContain('<clipPath id="qrbar-logo-')
+  expect(renderSVG(TEXT, { logo: { src: 'a', radius: 0 } })).not.toContain('clipPath')
+  expect(() => renderSVG(TEXT, { logo: { src: 'a', radius: 0.6 } })).toThrow(/radius/)
+})

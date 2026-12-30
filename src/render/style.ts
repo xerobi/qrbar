@@ -49,6 +49,11 @@ export interface LogoPlacement {
   size?: number
   /** Clear space around the logo, in modules. @default 0.5 */
   padding?: number
+  /**
+   * Corner rounding of the logo and its plate, as a fraction of their side: `0` is sharp and
+   * `0.5` is a circle. @default 0.2
+   */
+  radius?: number
   /** Colour of a plate behind the logo. @default none (the QR background shows) */
   background?: string
 }
@@ -75,6 +80,8 @@ export interface LogoBox {
   x: number
   y: number
   size: number
+  /** Corner rounding as a fraction of a side, 0-0.5. */
+  radius: number
   /** The cleared square behind it, in whole modules. */
   clear: { x: number; y: number; size: number }
 }
@@ -153,6 +160,8 @@ export function resolveStyled(
 function logoBox(qr: QrResult, logo: LogoPlacement): LogoBox {
   const fraction = logo.size ?? 0.2
   const padding = logo.padding ?? 0.5
+  const radius = logo.radius ?? 0.2
+  if (!(radius >= 0 && radius <= 0.5)) throw new RangeError('logo.radius must be from 0 to 0.5')
   if (!(fraction > 0 && fraction < 1)) throw new RangeError('logo.size must be between 0 and 1')
   if (!(Number.isFinite(padding) && padding >= 0)) {
     throw new RangeError('logo.padding must be zero or greater')
@@ -173,6 +182,7 @@ function logoBox(qr: QrResult, logo: LogoPlacement): LogoBox {
     x: at,
     y: at,
     size,
+    radius,
     clear: { x: (qr.size - clear) / 2, y: (qr.size - clear) / 2, size: clear },
   }
 }

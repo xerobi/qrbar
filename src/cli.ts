@@ -72,6 +72,7 @@ Style options (QR, svg and png only)
       --logo-size <n>    logo width as a fraction of the code (default 0.2)
       --logo-padding <n> clear space around the logo in modules (default 0.5)
       --logo-bg <color>  plate behind the logo
+      --logo-radius <n>  logo corner rounding, 0 (sharp) to 0.5 (circle), default 0.2
 
 QR options
       --ecc <L|M|Q|H>    error correction level (default M)
@@ -135,6 +136,7 @@ const options = {
   'logo-size': str,
   'logo-padding': str,
   'logo-bg': str,
+  'logo-radius': str,
   ecc: str,
   'boost-ecc': flag,
   'min-version': str,
@@ -358,6 +360,7 @@ function logoPlacement(v: Values) {
     size: int(v['logo-size'], '--logo-size'),
     padding: int(v['logo-padding'], '--logo-padding'),
     background: v['logo-bg'],
+    radius: int(v['logo-radius'], '--logo-radius'),
   }
 }
 

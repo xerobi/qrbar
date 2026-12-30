@@ -139,9 +139,19 @@ function styledQrSvg(
   if (logo && o.logo) {
     if (o.logo.background) {
       const { x, y, size } = logo.clear
-      body += `<rect x="${x + border}" y="${y + border}" width="${size}" height="${size}" fill="${escapeXml(o.logo.background)}"/>`
+      body += `<rect x="${x + border}" y="${y + border}" width="${size}" height="${size}" rx="${num(logo.radius * size)}" fill="${escapeXml(o.logo.background)}"/>`
     }
-    body += `<image x="${num(logo.x + border)}" y="${num(logo.y + border)}" width="${num(logo.size)}" height="${num(logo.size)}" preserveAspectRatio="xMidYMid meet" href="${escapeXml(o.logo.src)}"/>`
+    let clip = ''
+    if (logo.radius > 0) {
+      const x = num(logo.x + border)
+      const side = num(logo.size)
+      const rx = num(logo.radius * logo.size)
+      // The id describes the geometry, so inlined SVGs that share one also share a shape.
+      const id = `qrbar-logo-${x}-${side}-${rx}`.replace(/\./g, '_')
+      body += `<clipPath id="${id}"><rect x="${x}" y="${x}" width="${side}" height="${side}" rx="${rx}"/></clipPath>`
+      clip = ` clip-path="url(#${id})"`
+    }
+    body += `<image${clip} x="${num(logo.x + border)}" y="${num(logo.y + border)}" width="${num(logo.size)}" height="${num(logo.size)}" preserveAspectRatio="xMidYMid meet" href="${escapeXml(o.logo.src)}"/>`
   }
 
   const svg = finish(body, total, total, { ...o, responsive: true }, background)

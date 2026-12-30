@@ -156,10 +156,18 @@ function assemble(parts: Uint8Array[]): Uint8Array {
 }
 
 /** Whether a point is inside a box with individual corner radii, as a signed distance. */
-function distance(px: number, py: number, x: number, y: number, size: number, radii: number[]) {
+function distance(
+  px: number,
+  py: number,
+  x: number,
+  y: number,
+  width: number,
+  radii: number[],
+  height = width,
+) {
   const [tl, tr, br, bl] = radii as [number, number, number, number]
-  const right = x + size
-  const bottom = y + size
+  const right = x + width
+  const bottom = y + height
   if (px < x + tl && py < y + tl) return Math.hypot(px - x - tl, py - y - tl) - tl
   if (px > right - tr && py < y + tr) return Math.hypot(px - right + tr, py - y - tr) - tr
   if (px > right - br && py > bottom - br) {
@@ -191,6 +199,7 @@ function drawLogo(
   x: number,
   y: number,
   size: number,
+  radius: number,
 ): void {
   const { data, width, height } = image
   const channels = data.length / (width * height)
@@ -202,6 +211,17 @@ function drawLogo(
   const top = y + (size - height * scale) / 2
   const samples = Math.min(8, Math.max(2, Math.ceil(1 / scale)))
   const source = [0, 0, 0, 255]
+  // Rounded against the fitted picture, so logos that are not square get round corners too.
+  const w = width * scale
+  const h = height * scale
+  const r = radius * Math.min(w, h)
+  const corners = [r, r, r, r]
+  const mask = (px: number, py: number) => {
+    // Only corner pixels are masked: straight edges are already smoothed by the sampling.
+    const inCorner = (px < left + r || px > left + w - r) && (py < top + r || py > top + h - r)
+    if (!inCorner) return 1
+    return Math.min(1, Math.max(0, 0.5 - distance(px, py, left, top, w, corners, h)))
+  }
 
   for (let py = Math.floor(top); py < Math.ceil(top + height * scale); py++) {
     for (let px = Math.floor(left); px < Math.ceil(left + width * scale); px++) {
@@ -222,7 +242,8 @@ function drawLogo(
       const alpha = sum[3] as number
       if (alpha === 0) continue
       for (let c = 0; c < 3; c++) source[c] = (sum[c] as number) / alpha
-      blend(out, py * stride + 1 + px * 4, source, alpha / (255 * samples * samples))
+      const coverage = (alpha / (255 * samples * samples)) * mask(px + 0.5, py + 0.5)
+      blend(out, py * stride + 1 + px * 4, source, coverage)
     }
   }
 }
@@ -276,10 +297,9 @@ function styledPng(
   if (logo && options.logo) {
     if (options.logo.background) {
       const { x, y, size } = logo.clear
-      fill(
-        { x, y, size, radii: [0, 0, 0, 0] },
-        parseColor(options.logo.background, 'logo.background'),
-      )
+      const r = logo.radius * size
+      const color = parseColor(options.logo.background, 'logo.background')
+      fill({ x, y, size, radii: [r, r, r, r] }, color)
     }
     drawLogo(
       raw,
@@ -288,6 +308,7 @@ function styledPng(
       (logo.x + border) * scale,
       (logo.y + border) * scale,
       logo.size * scale,
+      logo.radius,
     )
   }
 

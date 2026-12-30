@@ -200,8 +200,9 @@ const png = renderPNG('https://xerobi.com', { ...style, logo: { image } })
 | `background`                                   | white              | A hex colour or `'transparent'`                                                      |
 | `logo.src` (SVG) / `logo.image` (PNG)          |                    | URL or `data:` URL / pixels                                                          |
 | `logo.size`, `logo.padding`, `logo.background` | `0.2`, `0.5`, none | Width as a fraction of the code, clear space in modules, colour of a plate behind it |
+| `logo.radius`                                  | `0.2`              | Logo and plate corner rounding: `0` sharp, `0.5` circle                              |
 
-With a logo, text input defaults to ECC `H` and at least version 2. A logo too large for the error-correction level throws a `RangeError`. Keep the foreground much darker than the background, and test with the phones you care about. Styled PNGs are anti-aliased RGBA. Barcodes and terminal output cannot be styled.
+In SVG output `logo.radius` rounds the square logo box, so use a square logo there. With a logo, text input defaults to ECC `H` and at least version 2. A logo too large for the error-correction level throws a `RangeError`. Keep the foreground much darker than the background, and test with the phones you care about. Styled PNGs are anti-aliased RGBA. Barcodes and terminal output cannot be styled.
 
 ```sh
 qrbar url xerobi.com --dot-style classy-rounded --corner-style extra-rounded \
