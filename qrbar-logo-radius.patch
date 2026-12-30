@@ -1,0 +1,217 @@
+diff --git a/README.md b/README.md
+index 512f31b..980988b 100644
+--- a/README.md
++++ b/README.md
+@@ -200,8 +200,9 @@ const png = renderPNG('https://xerobi.com', { ...style, logo: { image } })
+ | `background`                                   | white              | A hex colour or `'transparent'`                                                      |
+ | `logo.src` (SVG) / `logo.image` (PNG)          |                    | URL or `data:` URL / pixels                                                          |
+ | `logo.size`, `logo.padding`, `logo.background` | `0.2`, `0.5`, none | Width as a fraction of the code, clear space in modules, colour of a plate behind it |
++| `logo.radius`                                  | `0.2`              | Logo and plate corner rounding: `0` sharp, `0.5` circle                              |
+ 
+-With a logo, text input defaults to ECC `H` and at least version 2. A logo too large for the error-correction level throws a `RangeError`. Keep the foreground much darker than the background, and test with the phones you care about. Styled PNGs are anti-aliased RGBA. Barcodes and terminal output cannot be styled.
++In SVG output `logo.radius` rounds the square logo box, so use a square logo there. With a logo, text input defaults to ECC `H` and at least version 2. A logo too large for the error-correction level throws a `RangeError`. Keep the foreground much darker than the background, and test with the phones you care about. Styled PNGs are anti-aliased RGBA. Barcodes and terminal output cannot be styled.
+ 
+ ```sh
+ qrbar url xerobi.com --dot-style classy-rounded --corner-style extra-rounded \
+diff --git a/src/cli.ts b/src/cli.ts
+index d3117a2..b5ae5e3 100644
+--- a/src/cli.ts
++++ b/src/cli.ts
+@@ -72,6 +72,7 @@ Style options (QR, svg and png only)
+       --logo-size <n>    logo width as a fraction of the code (default 0.2)
+       --logo-padding <n> clear space around the logo in modules (default 0.5)
+       --logo-bg <color>  plate behind the logo
++      --logo-radius <n>  logo corner rounding, 0 (sharp) to 0.5 (circle), default 0.2
+ 
+ QR options
+       --ecc <L|M|Q|H>    error correction level (default M)
+@@ -135,6 +136,7 @@ const options = {
+   'logo-size': str,
+   'logo-padding': str,
+   'logo-bg': str,
++  'logo-radius': str,
+   ecc: str,
+   'boost-ecc': flag,
+   'min-version': str,
+@@ -358,6 +360,7 @@ function logoPlacement(v: Values) {
+     size: int(v['logo-size'], '--logo-size'),
+     padding: int(v['logo-padding'], '--logo-padding'),
+     background: v['logo-bg'],
++    radius: int(v['logo-radius'], '--logo-radius'),
+   }
+ }
+ 
+diff --git a/src/render/png.ts b/src/render/png.ts
+index 5eaf75d..157613a 100644
+--- a/src/render/png.ts
++++ b/src/render/png.ts
+@@ -156,10 +156,18 @@ function assemble(parts: Uint8Array[]): Uint8Array {
+ }
+ 
+ /** Whether a point is inside a box with individual corner radii, as a signed distance. */
+-function distance(px: number, py: number, x: number, y: number, size: number, radii: number[]) {
++function distance(
++  px: number,
++  py: number,
++  x: number,
++  y: number,
++  width: number,
++  radii: number[],
++  height = width,
++) {
+   const [tl, tr, br, bl] = radii as [number, number, number, number]
+-  const right = x + size
+-  const bottom = y + size
++  const right = x + width
++  const bottom = y + height
+   if (px < x + tl && py < y + tl) return Math.hypot(px - x - tl, py - y - tl) - tl
+   if (px > right - tr && py < y + tr) return Math.hypot(px - right + tr, py - y - tr) - tr
+   if (px > right - br && py > bottom - br) {
+@@ -191,6 +199,7 @@ function drawLogo(
+   x: number,
+   y: number,
+   size: number,
++  radius: number,
+ ): void {
+   const { data, width, height } = image
+   const channels = data.length / (width * height)
+@@ -202,6 +211,17 @@ function drawLogo(
+   const top = y + (size - height * scale) / 2
+   const samples = Math.min(8, Math.max(2, Math.ceil(1 / scale)))
+   const source = [0, 0, 0, 255]
++  // Rounded against the fitted picture, so logos that are not square get round corners too.
++  const w = width * scale
++  const h = height * scale
++  const r = radius * Math.min(w, h)
++  const corners = [r, r, r, r]
++  const mask = (px: number, py: number) => {
++    // Only corner pixels are masked: straight edges are already smoothed by the sampling.
++    const inCorner = (px < left + r || px > left + w - r) && (py < top + r || py > top + h - r)
++    if (!inCorner) return 1
++    return Math.min(1, Math.max(0, 0.5 - distance(px, py, left, top, w, corners, h)))
++  }
+ 
+   for (let py = Math.floor(top); py < Math.ceil(top + height * scale); py++) {
+     for (let px = Math.floor(left); px < Math.ceil(left + width * scale); px++) {
+@@ -222,7 +242,8 @@ function drawLogo(
+       const alpha = sum[3] as number
+       if (alpha === 0) continue
+       for (let c = 0; c < 3; c++) source[c] = (sum[c] as number) / alpha
+-      blend(out, py * stride + 1 + px * 4, source, alpha / (255 * samples * samples))
++      const coverage = (alpha / (255 * samples * samples)) * mask(px + 0.5, py + 0.5)
++      blend(out, py * stride + 1 + px * 4, source, coverage)
+     }
+   }
+ }
+@@ -276,10 +297,9 @@ function styledPng(
+   if (logo && options.logo) {
+     if (options.logo.background) {
+       const { x, y, size } = logo.clear
+-      fill(
+-        { x, y, size, radii: [0, 0, 0, 0] },
+-        parseColor(options.logo.background, 'logo.background'),
+-      )
++      const r = logo.radius * size
++      const color = parseColor(options.logo.background, 'logo.background')
++      fill({ x, y, size, radii: [r, r, r, r] }, color)
+     }
+     drawLogo(
+       raw,
+@@ -288,6 +308,7 @@ function styledPng(
+       (logo.x + border) * scale,
+       (logo.y + border) * scale,
+       logo.size * scale,
++      logo.radius,
+     )
+   }
+ 
+diff --git a/src/render/style.ts b/src/render/style.ts
+index 329ce2f..9f62df5 100644
+--- a/src/render/style.ts
++++ b/src/render/style.ts
+@@ -49,6 +49,11 @@ export interface LogoPlacement {
+   size?: number
+   /** Clear space around the logo, in modules. @default 0.5 */
+   padding?: number
++  /**
++   * Corner rounding of the logo and its plate, as a fraction of their side: `0` is sharp and
++   * `0.5` is a circle. @default 0.2
++   */
++  radius?: number
+   /** Colour of a plate behind the logo. @default none (the QR background shows) */
+   background?: string
+ }
+@@ -75,6 +80,8 @@ export interface LogoBox {
+   x: number
+   y: number
+   size: number
++  /** Corner rounding as a fraction of a side, 0-0.5. */
++  radius: number
+   /** The cleared square behind it, in whole modules. */
+   clear: { x: number; y: number; size: number }
+ }
+@@ -153,6 +160,8 @@ export function resolveStyled(
+ function logoBox(qr: QrResult, logo: LogoPlacement): LogoBox {
+   const fraction = logo.size ?? 0.2
+   const padding = logo.padding ?? 0.5
++  const radius = logo.radius ?? 0.2
++  if (!(radius >= 0 && radius <= 0.5)) throw new RangeError('logo.radius must be from 0 to 0.5')
+   if (!(fraction > 0 && fraction < 1)) throw new RangeError('logo.size must be between 0 and 1')
+   if (!(Number.isFinite(padding) && padding >= 0)) {
+     throw new RangeError('logo.padding must be zero or greater')
+@@ -173,6 +182,7 @@ function logoBox(qr: QrResult, logo: LogoPlacement): LogoBox {
+     x: at,
+     y: at,
+     size,
++    radius,
+     clear: { x: (qr.size - clear) / 2, y: (qr.size - clear) / 2, size: clear },
+   }
+ }
+diff --git a/src/render/svg.ts b/src/render/svg.ts
+index c583036..bd12367 100644
+--- a/src/render/svg.ts
++++ b/src/render/svg.ts
+@@ -139,9 +139,19 @@ function styledQrSvg(
+   if (logo && o.logo) {
+     if (o.logo.background) {
+       const { x, y, size } = logo.clear
+-      body += `<rect x="${x + border}" y="${y + border}" width="${size}" height="${size}" fill="${escapeXml(o.logo.background)}"/>`
++      body += `<rect x="${x + border}" y="${y + border}" width="${size}" height="${size}" rx="${num(logo.radius * size)}" fill="${escapeXml(o.logo.background)}"/>`
+     }
+-    body += `<image x="${num(logo.x + border)}" y="${num(logo.y + border)}" width="${num(logo.size)}" height="${num(logo.size)}" preserveAspectRatio="xMidYMid meet" href="${escapeXml(o.logo.src)}"/>`
++    let clip = ''
++    if (logo.radius > 0) {
++      const x = num(logo.x + border)
++      const side = num(logo.size)
++      const rx = num(logo.radius * logo.size)
++      // The id describes the geometry, so inlined SVGs that share one also share a shape.
++      const id = `qrbar-logo-${x}-${side}-${rx}`.replace(/\./g, '_')
++      body += `<clipPath id="${id}"><rect x="${x}" y="${x}" width="${side}" height="${side}" rx="${rx}"/></clipPath>`
++      clip = ` clip-path="url(#${id})"`
++    }
++    body += `<image${clip} x="${num(logo.x + border)}" y="${num(logo.y + border)}" width="${num(logo.size)}" height="${num(logo.size)}" preserveAspectRatio="xMidYMid meet" href="${escapeXml(o.logo.src)}"/>`
+   }
+ 
+   const svg = finish(body, total, total, { ...o, responsive: true }, background)
+diff --git a/test/style.test.ts b/test/style.test.ts
+index fd32733..e7c7a59 100644
+--- a/test/style.test.ts
++++ b/test/style.test.ts
+@@ -101,3 +101,17 @@ describe('styled QR codes', () => {
+ test('a logo on very short text picks a symbol with room for it', async () => {
+   expect(await read(renderPNG('hi', { logo: { image: logo } }))).toBe('hi')
+ })
++
++test('logo.radius rounds the logo corners', async () => {
++  const at = async (radius: number) => {
++    const png = await decodePNG(renderPNG(TEXT, { moduleSize: 10, logo: { image: logo, radius } }))
++    const qr = encodeQR(TEXT, { ecc: 'H' })
++    const corner = Math.ceil((4 + qr.size * 0.4) * 10) + 1
++    return png.data[(corner * png.width + corner) * 4]
++  }
++  expect(await at(0)).toBe(40) // logo colour
++  expect(await at(0.5)).toBe(255) // cut away
++  expect(renderSVG(TEXT, { logo: { src: 'a' } })).toContain('<clipPath id="qrbar-logo-')
++  expect(renderSVG(TEXT, { logo: { src: 'a', radius: 0 } })).not.toContain('clipPath')
++  expect(() => renderSVG(TEXT, { logo: { src: 'a', radius: 0.6 } })).toThrow(/radius/)
++})
