@@ -2,9 +2,6 @@
   "name": "@xerobi/qrbar",
   "version": "1.2.0",
   "description": "Zero-dependency QR code and barcode generator and reader for any runtime: SVG, PNG and terminal output, typed QR payloads (Wi-Fi, vCard, events…), decoding from pixels or PNG with error correction, and a CLI.",
-  "publishConfig": {
-    "@xerobi:registry": "https://npm.pkg.github.com"
-  },
   "keywords": [
     "qr",
     "qrcode",
@@ -45,7 +42,7 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "qrbar": "./dist/cli.js"
+    "qrbar": "dist/cli.js"
   },
   "files": [
     "dist",

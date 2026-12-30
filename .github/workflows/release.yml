@@ -56,7 +56,7 @@ jobs:
       - name: Publish to npmjs.com
         run: |
           if [[ "${GITHUB_REF_NAME}" == *-* ]]; then tag=next; else tag=latest; fi
-          npm publish --access public --tag "$tag"
+          npm publish --access public --tag "$tag" --@xerobi:registry=https://registry.npmjs.org
 
       - name: Publish to GitHub Packages
         env:
@@ -65,7 +65,7 @@ jobs:
           # Publish to GitHub Packages using GITHUB_TOKEN for authentication
           if [[ "${GITHUB_REF_NAME}" == *-* ]]; then tag=next; else tag=latest; fi
           echo "//npm.pkg.github.com/:_authToken=${NPM_AUTH_TOKEN}" > .npmrc
-          npm publish --access public --tag "$tag" --registry=https://npm.pkg.github.com
+          npm publish --access public --tag "$tag" --@xerobi:registry=https://npm.pkg.github.com
           rm -f .npmrc
 
       - name: Create GitHub release
