@@ -28,6 +28,7 @@ const lastAtMost = (table: number[], value: number) => {
   return i
 }
 
+/** Compresses data into a zlib stream. */
 export function zlibCompress(data: Uint8Array, distances: number[], checksum: number): Uint8Array {
   const out: number[] = [0x78, 0x01]
   let buffer = 0

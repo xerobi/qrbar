@@ -19,6 +19,7 @@ import {
 
 //  -----------------------------------------------------------------------------------------------------
 
+/** The available module shapes. */
 export const DOT_STYLES = [
   'square',
   'dots',
@@ -31,6 +32,7 @@ export const DOT_STYLES = [
 /** Shape of data modules and of the finder ("corner") patterns. */
 export type DotStyle = (typeof DOT_STYLES)[number]
 
+/** Visual styling of QR codes. */
 export interface StyleOptions {
   /** Shape of the data modules (QR only). @default 'square' */
   dotStyle?: DotStyle
@@ -44,6 +46,7 @@ export interface StyleOptions {
   cornerDotColor?: string
 }
 
+/** Size and appearance of the area around a logo. */
 export interface LogoPlacement {
   /** Logo width and height as a fraction of the symbol width (without quiet zone). @default 0.2 */
   size?: number
@@ -61,6 +64,7 @@ export interface LogoPlacement {
 /** Corner radii: top-left, top-right, bottom-right, bottom-left. */
 export type Radii = readonly [number, number, number, number]
 
+/** A square with its own radius for each corner. */
 export interface Shape {
   x: number
   y: number
@@ -68,13 +72,15 @@ export interface Shape {
   radii: Radii
 }
 
-export interface Finder {
+/** The shapes that draw one corner pattern. */
+export interface FinderShape {
   outer: Shape
   /** The hole in the ring. */
   hole: Shape
   centre: Shape
 }
 
+/** Computed position of a logo. */
 export interface LogoBox {
   /** The logo itself. */
   x: number
@@ -86,9 +92,10 @@ export interface LogoBox {
   clear: { x: number; y: number; size: number }
 }
 
+/** All shapes of a styled QR code. */
 export interface StyledLayout {
   modules: Shape[]
-  finders: Finder[]
+  finders: FinderShape[]
   logo?: LogoBox
 }
 
@@ -117,6 +124,7 @@ const CENTRE: Record<DotStyle, Radii> = {
   'extra-rounded': all(1),
 }
 
+/** Tells whether any styling or a logo was requested. */
 export function hasStyle(o: StyleOptions & { logo?: unknown }): boolean {
   return Boolean(
     o.logo ||

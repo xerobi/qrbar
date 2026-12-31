@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Author: Anis Afifi
 
+/** A piece of human-readable text under a barcode. */
 export interface BarcodeLabel {
   /** Text to print. */
   text: string
@@ -47,6 +48,7 @@ export function digitWidthsToModules(widths: string, out: boolean[] = []): boole
   return widthsToModules(Array.from(widths, Number), out)
 }
 
+/** Checks that a value is all digits with an allowed length, and returns it. */
 export function requireDigits(value: string, name: string, lengths: readonly number[]): string {
   const digits = typeof value === 'string' ? value.replace(/[\s-]/g, '') : ''
   if (!/^\d+$/.test(digits)) fail(`${name} accepts digits only (got "${value}")`)
@@ -56,6 +58,7 @@ export function requireDigits(value: string, name: string, lengths: readonly num
   return digits
 }
 
+/** Throws an error for invalid barcode input. */
 export function fail(message: string): never {
   throw new RangeError(message)
 }

@@ -92,12 +92,17 @@ export function url(value: string): string {
 // ---------------------------------------------------------------------------------------------
 // Communication
 
+/** Fields of a `mailto:` payload. */
 export interface EmailOptions {
   /** One or more recipients. */
   to: string | string[]
+  /** Carbon copy recipients. */
   cc?: string | string[]
+  /** Blind carbon copy recipients. */
   bcc?: string | string[]
+  /** Subject line. */
   subject?: string
+  /** Message text. */
   body?: string
 }
 
@@ -131,6 +136,7 @@ export function phone(number: string): string {
   return `tel:${normalizePhone(number, 'phone number')}`
 }
 
+/** Fields of an SMS payload. */
 export interface SmsOptions {
   number: string
   message?: string
@@ -151,6 +157,7 @@ export function sms(options: SmsOptions): string {
     : `SMSTO:${number}:${message}`
 }
 
+/** Fields of a WhatsApp chat link. */
 export interface WhatsAppOptions {
   /** International number; digits only after normalisation. */
   number: string
@@ -166,6 +173,7 @@ export function whatsapp(options: WhatsAppOptions): string {
 // ---------------------------------------------------------------------------------------------
 // Wi-Fi
 
+/** Credentials of a Wi-Fi network to join by scanning. */
 export interface WifiOptions {
   /** Network name. */
   ssid: string
@@ -199,6 +207,7 @@ export function wifi(options: WifiOptions): string {
 // ---------------------------------------------------------------------------------------------
 // Contacts
 
+/** Contact card fields, shared by `vcard` and `mecard`. */
 export interface ContactOptions {
   firstName?: string
   lastName?: string
@@ -293,6 +302,7 @@ export function mecard(contact: ContactOptions): string {
 // ---------------------------------------------------------------------------------------------
 // Location and calendar
 
+/** A geographic location. */
 export interface GeoOptions {
   /** Latitude, -90 to 90. */
   latitude: number
@@ -321,6 +331,7 @@ export function geo(options: GeoOptions): string {
   return out + query({ q })
 }
 
+/** A calendar event. */
 export interface EventOptions {
   title: string
   /**
@@ -381,6 +392,7 @@ export function event(options: EventOptions): string {
 // ---------------------------------------------------------------------------------------------
 // Payments and security
 
+/** A cryptocurrency payment request. */
 export interface CryptoOptions {
   /** URI scheme, e.g. `bitcoin`, `litecoin`, `bitcoincash`, `dogecoin`. @default 'bitcoin' */
   coin?: string
@@ -407,6 +419,7 @@ export function crypto(options: CryptoOptions): string {
   return `${coin}:${address}${query({ amount, label: options.label, message: options.message })}`
 }
 
+/** A one-time password account for authenticator apps. */
 export interface OtpOptions {
   /** @default 'totp' */
   type?: 'totp' | 'hotp'
@@ -454,6 +467,7 @@ export function otp(options: OtpOptions): string {
   return `otpauth://${type}/${label}${query(params)}`
 }
 
+/** A SEPA credit transfer (EPC QR code). */
 export interface EpcOptions {
   /** Beneficiary name, up to 70 characters. */
   name: string

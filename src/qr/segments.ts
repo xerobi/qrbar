@@ -7,8 +7,10 @@
  * including a dynamic-programming segmenter that picks the cheapest mix of modes.
  */
 
+/** Encoding mode of a QR data segment. */
 export type SegmentMode = 'numeric' | 'alphanumeric' | 'byte' | 'eci'
 
+/** A run of data encoded in a single mode. */
 export interface Segment {
   readonly mode: SegmentMode
   /** Characters (numeric/alphanumeric), bytes (byte), or 0 (ECI). */
@@ -41,10 +43,12 @@ const encoder = new TextEncoder()
 /** ECI assignment number for UTF-8. */
 const ECI_UTF8 = 26
 
+/** Version group (1-9, 10-26, 27-40) that sets the width of length fields. */
 export function versionClass(version: number): 0 | 1 | 2 {
   return Math.floor((version + 7) / 17) as 0 | 1 | 2
 }
 
+/** Width in bits of the character count field. */
 export function numCharCountBits(mode: SegmentMode, version: number): number {
   return COUNT_BITS[mode][versionClass(version)]
 }
@@ -55,16 +59,19 @@ export function appendBits(value: number, len: number, out: number[]): void {
   for (let i = len - 1; i >= 0; i--) out.push((value >>> i) & 1)
 }
 
+/** Encodes text as UTF-8 bytes. */
 export function utf8(text: string): Uint8Array {
   return encoder.encode(text)
 }
 
+/** Creates a byte mode segment. */
 export function makeBytes(data: ArrayLike<number>): Segment {
   const bits: number[] = []
   for (let i = 0; i < data.length; i++) appendBits(data[i] as number, 8, bits)
   return { mode: 'byte', numChars: data.length, bits }
 }
 
+/** Creates a numeric mode segment. */
 export function makeNumeric(digits: string): Segment {
   if (!NUMERIC_REGEX.test(digits)) throw new RangeError('String contains non-numeric characters')
   const bits: number[] = []
@@ -76,6 +83,7 @@ export function makeNumeric(digits: string): Segment {
   return { mode: 'numeric', numChars: digits.length, bits }
 }
 
+/** Creates an alphanumeric mode segment. */
 export function makeAlphanumeric(text: string): Segment {
   if (!ALPHANUMERIC_REGEX.test(text)) {
     throw new RangeError('String contains unencodable characters in alphanumeric mode')

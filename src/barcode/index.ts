@@ -15,6 +15,7 @@ import { encodeItf, encodeItf14 } from './itf.ts'
 
 export type { BarcodeLabel }
 
+/** The supported barcode symbologies. */
 export const BARCODE_TYPES = [
   'code128',
   'code39',
@@ -28,8 +29,10 @@ export const BARCODE_TYPES = [
   'codabar',
 ] as const
 
+/** Name of a barcode symbology. */
 export type BarcodeType = (typeof BARCODE_TYPES)[number]
 
+/** Options for `encodeBarcode`. */
 export interface BarcodeOptions {
   /**
    * Append a check character. Applies to `code39` (modulo 43) and `itf` (modulo 10).
@@ -39,8 +42,11 @@ export interface BarcodeOptions {
   checksum?: boolean
 }
 
+/** An encoded barcode. */
 export interface BarcodeResult {
+  /** Always `barcode`. */
   readonly kind: 'barcode'
+  /** Symbology used. */
   readonly type: BarcodeType
   /** The value that was requested. */
   readonly value: string

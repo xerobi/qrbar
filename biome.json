@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!dist", "!test/fixtures", "!bun.lock", "!coverage"]
+    "includes": ["**", "!dist", "!test/fixtures", "!bun.lock", "!coverage", "!docs"]
   },
   "formatter": {
     "enabled": true,

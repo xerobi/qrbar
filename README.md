@@ -1,10 +1,10 @@
-# @xerobi/qrbar
+# qrbar
 
 QR codes and barcodes for any JavaScript runtime: **generate and read them, with zero dependencies.** SVG, PNG, Unicode and ANSI output, ready-made payloads for Wi-Fi, vCard, calendar events and more, a reader with error correction, and a command-line tool.
 
 ```sh
-npx @xerobi/qrbar wifi --ssid "Home" --password "hunter22" -o wifi.png
-npx @xerobi/qrbar read wifi.png
+npx qrbar wifi --ssid "Home" --password "hunter22" -o wifi.png
+npx qrbar read wifi.png
 ```
 
 - **QR Code** (Model 2): versions 1-40, all four error-correction levels, numeric/alphanumeric/byte modes with automatic mode switching, optional UTF-8 ECI.
@@ -18,7 +18,7 @@ npx @xerobi/qrbar read wifi.png
 ## Install
 
 ```sh
-bun add @xerobi/qrbar     # or: npm i @xerobi/qrbar / pnpm add @xerobi/qrbar / yarn add @xerobi/qrbar
+bun add qrbar     # or: npm i qrbar / pnpm add qrbar / yarn add qrbar
 ```
 
 Requires Node 20.19+ (or any current Bun, Deno or browser). The package is ESM; `require()` also works on Node 20.19+ and 22.12+.
@@ -26,7 +26,7 @@ Requires Node 20.19+ (or any current Bun, Deno or browser). The package is ESM; 
 ## Quick start
 
 ```ts
-import { encodeQR, encodeBarcode, renderSVG, renderPNG, payload } from '@xerobi/qrbar'
+import { encodeQR, encodeBarcode, renderSVG, renderPNG, payload } from 'qrbar'
 
 // A QR code from text
 const svg = renderSVG('https://xerobi.com')
@@ -46,7 +46,7 @@ Every renderer accepts either an encoded symbol (from `encodeQR` / `encodeBarcod
 ## QR codes
 
 ```ts
-import { encodeQR } from '@xerobi/qrbar'
+import { encodeQR } from 'qrbar'
 
 const qr = encodeQR('Hello', { ecc: 'Q' })
 qr.version // 1-40
@@ -75,7 +75,7 @@ Data that does not fit throws a `RangeError` explaining how many bits it needs. 
 `qr.data` and `qr.types` let you draw the code yourself (canvas, WebGL, custom dot shapes):
 
 ```ts
-import { encodeQR, ModuleType } from '@xerobi/qrbar'
+import { encodeQR, ModuleType } from 'qrbar'
 
 const qr = encodeQR('custom')
 for (let y = 0; y < qr.size; y++)
@@ -90,7 +90,7 @@ for (let y = 0; y < qr.size; y++)
 Builders return a plain string, so they go straight into `encodeQR()` or any renderer. Inputs are validated and escaped according to each format.
 
 ```ts
-import { payload, renderSVG } from '@xerobi/qrbar'
+import { payload, renderSVG } from 'qrbar'
 
 renderSVG(payload.url('xerobi.com'))
 renderSVG(payload.wifi({ ssid: 'Home', password: 'hunter22', hidden: true }))
@@ -119,7 +119,7 @@ Invalid input throws a `RangeError` with a specific message (bad email, out-of-r
 ## Barcodes
 
 ```ts
-import { encodeBarcode, renderSVG } from '@xerobi/qrbar'
+import { encodeBarcode, renderSVG } from 'qrbar'
 
 const code = encodeBarcode('ean13', '590123412345')
 code.text // '5901234123457' - the data actually encoded, with the check digit
@@ -176,7 +176,7 @@ All renderers accept `border` (quiet zone in modules; **default 4 for QR, 10 for
 `renderSVG` and `renderPNG` can shape the modules and corner patterns, colour them, and put a logo in the middle.
 
 ```ts
-import { decodePNG, renderPNG, renderSVG } from '@xerobi/qrbar'
+import { decodePNG, renderPNG, renderSVG } from 'qrbar'
 
 const style = {
   dotStyle: 'rounded',
@@ -214,7 +214,7 @@ qrbar url xerobi.com --dot-style classy-rounded --corner-style extra-rounded \
 The reader is part of the same package and has no dependencies either. It works on pixels, so it runs anywhere: feed it `ImageData` from a `<canvas>`, a camera frame, or a PNG you decode.
 
 ```ts
-import { decode, decodeQR, decodeBarcode, decodePNG } from '@xerobi/qrbar'
+import { decode, decodeQR, decodeBarcode, decodePNG } from 'qrbar'
 
 // In a browser: pixels from a canvas (ImageData works as-is)
 const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height)
@@ -263,7 +263,7 @@ const bar = decodeBarcode(image) // { kind: 'barcode', type: 'ean13', text: '590
 ## CLI
 
 ```sh
-npx @xerobi/qrbar --help          # or install globally: bun add -g @xerobi/qrbar  ->  qrbar
+npx qrbar --help          # or install globally: bun add -g qrbar  ->  qrbar
 ```
 
 ```sh

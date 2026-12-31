@@ -9,6 +9,7 @@
 
 /** Antilog and log tables of GF(256); EXP is doubled so sums of logs need no modulo. */
 export const EXP = new Uint8Array(512)
+/** Logarithm table for GF(256). */
 export const LOG = new Uint8Array(256)
 
 {
@@ -22,6 +23,7 @@ export const LOG = new Uint8Array(256)
   for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255]
 }
 
+/** Multiplies two elements of GF(256). */
 export function multiply(a: number, b: number): number {
   return a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]]
 }

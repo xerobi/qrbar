@@ -16,8 +16,11 @@ export interface ImageLike {
   readonly height: number
 }
 
+/** A position in image pixels. */
 export interface Point {
+  /** Horizontal position. */
   x: number
+  /** Vertical position. */
   y: number
 }
 

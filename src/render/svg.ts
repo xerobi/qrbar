@@ -16,6 +16,7 @@ import {
 
 //  -----------------------------------------------------------------------------------------------------
 
+/** Logo placed on an SVG QR code. */
 export interface SvgLogo extends LogoPlacement {
   /**
    * Image URL or `data:` URL placed in the middle of a QR code. Use a `data:` URL if the SVG
@@ -24,6 +25,7 @@ export interface SvgLogo extends LogoPlacement {
   src: string
 }
 
+/** Options for `renderSVG`. */
 export interface SvgOptions extends RenderOptions, StyleOptions {
   /** Logo in the middle of a QR code. Text input then defaults to ECC `H`. */
   logo?: SvgLogo

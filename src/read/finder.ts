@@ -172,6 +172,7 @@ export function findFinders(bm: BitMatrix): Finder[] {
   return found
 }
 
+/** Three finder patterns that may belong to one QR symbol. */
 export interface FinderTriple {
   topLeft: Finder
   topRight: Finder

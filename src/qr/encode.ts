@@ -26,6 +26,7 @@ import {
 /** Text, or raw bytes (`Uint8Array` or an array of 0-255 integers). */
 export type QrInput = string | ArrayLike<number>
 
+/** Options for QR encoding. */
 export interface QrOptions {
   /**
    * Error correction level. Higher levels survive more damage but need a denser symbol.
@@ -57,6 +58,7 @@ export interface QrOptions {
   eci?: boolean
 }
 
+/** An encoded QR symbol. */
 export interface QrResult {
   readonly kind: 'qr'
   /** Symbol version, 1-40. */

@@ -17,11 +17,13 @@ import {
 
 //  -----------------------------------------------------------------------------------------------------
 
+/** Logo placed on a PNG QR code. */
 export interface PngLogo extends LogoPlacement {
   /** Logo pixels (RGBA, RGB or gray), for example from `decodePNG` or a canvas `ImageData`. */
   image: ImageLike
 }
 
+/** Options for `renderPNG`. */
 export interface PngOptions extends RenderOptions, StyleOptions {
   /** Logo in the middle of a QR code. Text input then defaults to ECC `H`. */
   logo?: PngLogo

@@ -6,9 +6,12 @@
  * Constant tables and capacity helpers from ISO/IEC 18004 (QR Code Model 2).
  */
 
+/** QR error correction level, from lowest (`L`) to highest (`H`). */
 export type QrEcc = 'L' | 'M' | 'Q' | 'H'
 
+/** Smallest QR version. */
 export const MIN_VERSION = 1
+/** Largest QR version. */
 export const MAX_VERSION = 40
 
 /** Ordinal of each error correction level, used to index the tables below. */
@@ -19,6 +22,7 @@ export const ECC_BY_ORDINAL: readonly QrEcc[] = ['L', 'M', 'Q', 'H']
 export const ECC_FORMAT_BITS: readonly number[] = [1, 0, 3, 2]
 
 // Index 0 of every row is padding (version numbers start at 1).
+/** Error correction codewords per block, indexed by level ordinal, then version. */
 export const ECC_CODEWORDS_PER_BLOCK: readonly (readonly number[])[] = [
   // L
   [
@@ -42,6 +46,7 @@ export const ECC_CODEWORDS_PER_BLOCK: readonly (readonly number[])[] = [
   ],
 ]
 
+/** Number of error correction blocks, indexed by level ordinal, then version. */
 export const NUM_ERROR_CORRECTION_BLOCKS: readonly (readonly number[])[] = [
   // L
   [

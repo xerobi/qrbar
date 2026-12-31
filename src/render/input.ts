@@ -13,6 +13,7 @@ export type Code = QrResult | BarcodeResult
 /** Anything the renderers accept: an encoded symbol, or text/bytes to encode as a QR code. */
 export type RenderInput = Code | QrInput
 
+/** Options shared by all renderers. */
 export interface RenderOptions extends QrOptions {
   /**
    * Quiet zone around the symbol, in modules. Scanners need it to find the symbol.
@@ -23,6 +24,7 @@ export interface RenderOptions extends QrOptions {
   invert?: boolean
 }
 
+/** Tells whether the input is already encoded. */
 export function isSymbol(input: unknown): input is Code {
   const kind = (input as { kind?: unknown } | null)?.kind
   return typeof input === 'object' && input !== null && (kind === 'qr' || kind === 'barcode')
@@ -33,6 +35,7 @@ export function resolveSymbol(input: RenderInput, options: QrOptions): Code {
   return isSymbol(input) ? input : encodeQR(input, options)
 }
 
+/** Returns the quiet zone width, applying the default for the symbol kind. */
 export function resolveBorder(symbol: Code, border: number | undefined): number {
   const value = border ?? (symbol.kind === 'qr' ? 4 : 10)
   if (!Number.isFinite(value) || value < 0) throw new RangeError('border must be zero or greater')

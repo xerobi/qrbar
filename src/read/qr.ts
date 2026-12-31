@@ -26,14 +26,19 @@ import { correctBlock } from './rs-decode.ts'
 
 //  -----------------------------------------------------------------------------------------------------
 
+/** A QR code read from an image. */
 export interface QrScan {
+  /** Always `qr`. */
   readonly kind: 'qr'
   /** Decoded text. Bytes that are not valid UTF-8 are read as ISO-8859-1, as the standard says. */
   readonly text: string
   /** The raw payload bytes. */
   readonly bytes: Uint8Array
+  /** Symbol version, 1-40. */
   readonly version: number
+  /** Error correction level of the symbol. */
   readonly ecc: QrEcc
+  /** Mask pattern, 0-7. */
   readonly maskPattern: number
   /** Symbol corners in image pixels: top-left, top-right, bottom-right, bottom-left. */
   readonly corners: [Point, Point, Point, Point]
@@ -606,6 +611,7 @@ function tryDecode(bm: BitMatrix, triple: ReturnType<typeof findTriples>[number]
   return null
 }
 
+/** Options for `decodeQR`. */
 export interface ReadQrOptions {
   /**
    * Retry on enlarged copies of the image when nothing is found, which helps with symbols only

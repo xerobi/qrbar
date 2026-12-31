@@ -15,6 +15,7 @@ export { decodePNG } from './png.ts'
 export type { QrScan, ReadQrOptions } from './qr.ts'
 export { decodeQR } from './qr.ts'
 
+/** Options for `decode`: the QR and barcode options combined. */
 export type ReadOptions = ReadQrOptions & ReadBarcodeOptions
 
 /**

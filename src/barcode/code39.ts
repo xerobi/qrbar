@@ -54,9 +54,11 @@ export const CODE39_PATTERNS: Readonly<Record<string, string>> = {
   '*': 'nwnnwnwnn',
 }
 
+/** Characters that Code 39 encodes, in checksum order. */
 export const CODE39_CHARSET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%'
 const WIDE = 3
 
+/** Options for Code 39. */
 export interface Code39Options {
   /** Append a modulo-43 check character. */
   checksum?: boolean

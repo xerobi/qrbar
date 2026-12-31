@@ -33,6 +33,7 @@ export const ModuleType = {
 } as const
 export type ModuleType = (typeof ModuleType)[keyof typeof ModuleType]
 
+/** Module grid of a QR symbol and the role of each module. */
 export interface RawMatrix {
   size: number
   mask: number
@@ -82,6 +83,7 @@ function alignmentPositions(version: number, size: number): number[] {
   return result
 }
 
+/** Builds the module grid of a QR symbol from its codewords. */
 export function buildMatrix(
   version: number,
   ecc: number,

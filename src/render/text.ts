@@ -12,6 +12,7 @@ import {
 
 //  -----------------------------------------------------------------------------------------------------
 
+/** Options shared by the text renderers. */
 export interface TextOptions extends RenderOptions {
   /** Lines of bars for a barcode. @default 4 */
   height?: number
@@ -19,6 +20,7 @@ export interface TextOptions extends RenderOptions {
   text?: boolean
 }
 
+/** Options for `renderUnicode`. */
 export interface UnicodeOptions extends TextOptions {
   /** Glyph(s) for a dark module. @default '  ' (QR) / ' ' (barcode) */
   darkChar?: string
@@ -26,6 +28,7 @@ export interface UnicodeOptions extends TextOptions {
   lightChar?: string
 }
 
+/** Options for `renderUnicodeCompact`. */
 export interface CompactOptions extends TextOptions {
   /**
    * Emit ANSI colours (black on white) so the code looks right on any terminal theme.

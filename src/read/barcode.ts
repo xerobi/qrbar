@@ -14,14 +14,18 @@ import { type BitMatrix, binarize, type ImageLike, toLuminance, upscale } from '
 
 //  -----------------------------------------------------------------------------------------------------
 
+/** A barcode read from an image. */
 export interface BarcodeScan {
+  /** Always `barcode`. */
   readonly kind: 'barcode'
+  /** Symbology detected. */
   readonly type: BarcodeType
   /** Decoded data. Start/stop characters and check characters are not included, except for
    *  EAN, UPC and ITF-14, whose check digit is part of the number. */
   readonly text: string
 }
 
+/** Options for `decodeBarcode`. */
 export interface ReadBarcodeOptions {
   /**
    * Retry on enlarged copies of the image when nothing is found, which helps with bars only a

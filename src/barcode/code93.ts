@@ -6,6 +6,7 @@ import { bitsToModules, type EncodedBarcode, fail } from './common.ts'
 
 //  -----------------------------------------------------------------------------------------------------
 
+/** Characters that Code 93 encodes directly. */
 export const CODE93_CHARSET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%'
 
 /** 9-module patterns for CHARSET (index 0-42), then the shift characters ($) (%) (/) (+) and `*`. */
@@ -15,6 +16,7 @@ export const CODE93_PATTERNS = [
   0x1ac, 0x1a6, 0x196, 0x19a, 0x16c, 0x166, 0x136, 0x13a, 0x12e, 0x1d4, 0x1d2, 0x1ca, 0x16e, 0x176,
   0x1ae, 0x126, 0x1da, 0x1d6, 0x132, 0x15e,
 ]
+/** Pattern index of the start and stop character. */
 export const CODE93_START_STOP = 47
 
 function modulesFor(index: number, out: boolean[]): void {

@@ -6,6 +6,7 @@ import { type EncodedBarcode, fail, widthsToModules } from './common.ts'
 
 //  -----------------------------------------------------------------------------------------------------
 
+/** Characters that Codabar encodes. */
 export const CODABAR_CHARSET = '0123456789-$:/.+ABCD'
 /** 7 elements per character (bar, space, …); a set bit is a wide element. */
 export const CODABAR_PATTERNS = [

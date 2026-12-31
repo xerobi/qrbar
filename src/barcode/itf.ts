@@ -27,6 +27,7 @@ export const ITF_PATTERNS = [
 ]
 const WIDE = 3
 
+/** Options for Interleaved 2 of 5. */
 export interface ItfOptions {
   /** Append a mod-10 check digit. */
   checksum?: boolean

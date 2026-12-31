@@ -6,6 +6,7 @@ import type { BitMatrix, Point } from './image.ts'
 
 //  -----------------------------------------------------------------------------------------------------
 
+/** Maps a point from one plane to another. */
 export type Transform = (x: number, y: number) => Point
 
 /** Solves the square system `a * x = b` in place (Gaussian elimination, partial pivoting). */
