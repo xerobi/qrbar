@@ -55,7 +55,7 @@ jobs:
 
       - name: Publish to npmjs.com
         run: |
-          if [[ "${GITHUB_REF_NAME}" == *-* ]]; then tag=next; else tag=latest; fi
+          if [[ "${GITHUB_REF_NAME}" == *-* ]]; then tag="${GITHUB_REF_NAME#*-}"; tag="${tag%%.*}"; else tag=latest; fi
           npm publish --access public --tag "$tag"
 
       - name: Publish to GitHub Packages
@@ -63,7 +63,7 @@ jobs:
           NPM_AUTH_TOKEN: ${{ github.token }}
         run: |
           # Publish to GitHub Packages using GITHUB_TOKEN for authentication
-          if [[ "${GITHUB_REF_NAME}" == *-* ]]; then tag=next; else tag=latest; fi
+          if [[ "${GITHUB_REF_NAME}" == *-* ]]; then tag="${GITHUB_REF_NAME#*-}"; tag="${tag%%.*}"; else tag=latest; fi
           echo "//npm.pkg.github.com/:_authToken=${NPM_AUTH_TOKEN}" > .npmrc
           # GitHub Packages only accepts scoped names.
           npm pkg set name=@xerobi/qrbar

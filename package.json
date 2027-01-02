@@ -66,6 +66,7 @@
     "lint": "biome lint .",
     "prepare": "git config core.hooksPath .githooks || true",
     "prepublishOnly": "bun run build",
+    "publish": "bun scripts/publish.ts",
     "smoke": "node scripts/smoke.mjs",
     "test": "bun test",
     "typecheck": "tsc -p tsconfig.json",

@@ -388,14 +388,16 @@ Releases are published to npm by GitHub Actions using [trusted publishing](https
 3. A new trusted-publisher configuration must complete its first successful publish within 2 days, or it expires.
 4. Afterwards set Publishing access to _Require two-factor authentication and disallow tokens_.
 
-**Each release**
+**Each release**, from a clean `main`:
 
 ```sh
-bun pm version patch      # or minor / major; bumps package.json, commits and tags vX.Y.Z
-git push --follow-tags
+bun run publish patch --dry-run     # run the checks and print the steps
+bun run publish patch               # or minor / major
+bun run publish minor --tag beta    # prerelease such as 1.4.0-beta.0 on the "beta" dist-tag
+bun run publish tag                 # release the version already in package.json
 ```
 
-The workflow checks that the tag matches `package.json`, runs `bun run verify`, publishes with `npm publish`, and creates the GitHub release. Tags with a suffix (`v1.2.0-beta.1`) are published under the `next` dist-tag.
+The script runs `bun run verify`, bumps the version, commits, tags `vX.Y.Z` and pushes. The tag starts `release.yml`, which checks it against `package.json`, publishes to npm and GitHub Packages, and creates the GitHub release. Use `bun run publish`, not `bun publish`.
 
 ## Credits and license
 
