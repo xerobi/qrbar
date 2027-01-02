@@ -7,7 +7,7 @@ npx qrbar wifi --ssid "Home" --password "hunter22" -o wifi.png
 npx qrbar read wifi.png
 ```
 
-- **QR Code** (Model 2): versions 1-40, all four error-correction levels, numeric/alphanumeric/byte modes with automatic mode switching, optional UTF-8 ECI.
+- **QR Code** (Model 2): versions 1-40, all four error-correction levels, numeric/alphanumeric/byte modes with automatic mode switching, optional UTF-8 ECI, GS1 (FNC1 first position).
 - **QR types**: URL, Wi-Fi, email, phone, SMS, WhatsApp, geo location, vCard, MeCard, calendar event, crypto payment, authenticator (OTP), SEPA payment (EPC).
 - **Barcodes**: Code 128, Code 39, Code 93, EAN-13, EAN-8, UPC-A, UPC-E, Interleaved 2 of 5, ITF-14, Codabar.
 - **Output**: SVG, PNG (no canvas, no native code), Unicode/ANSI for terminals, `data:` URLs.
@@ -65,10 +65,37 @@ Input can be a string, a `Uint8Array`, or an array of integers 0-255. Strings ar
 | `minVersion` / `maxVersion` | `1` / `40` | Bound the symbol size                                                                          |
 | `maskPattern`               | `-1`       | Force a mask 0-7, or `-1` to pick the best automatically                                       |
 | `eci`                       | `false`    | Prefix a UTF-8 ECI header. Helps some scanners with non-ASCII text; some old ones mishandle it |
+| `fnc1`                      | `false`    | Mark the symbol as GS1 (FNC1 in first position); see below                                     |
 
 Data that does not fit throws a `RangeError` explaining how many bits it needs. Empty input also throws, because a QR code with no content cannot be scanned.
 
 **Compact encoding.** Text is split into numeric, alphanumeric and byte segments with a dynamic-programming search, so a URL with a long order number, or text with long digit runs, can fit a smaller version than single-mode encoding (for example 33x33 instead of 37x37). The result is never larger than encoding in a single mode.
+
+### GS1 (FNC1)
+
+Pass `fnc1: true` with a raw GS1 element string: application identifiers and values, with ASCII 29 (`\x1D`, "GS") after each variable-length field that is not the last one.
+
+```ts
+const raw = '010950600013435210ABC123\x1d21XYZ' // GTIN, batch, serial
+const qr = encodeQR(raw, { fnc1: true })
+```
+
+qrbar does not build or validate element strings; use a GS1 library for that. When reading, `symbology` is the AIM identifier, and GS1 parsers usually take it in front of the text:
+
+```ts
+const scan = decodeQR(image)
+if (scan?.symbology === ']Q3') parseScanData(scan.symbology + scan.text) // your GS1 parser
+```
+
+| `symbology`           | Meaning                                                  |
+| --------------------- | -------------------------------------------------------- |
+| `]Q1`                 | plain QR code                                            |
+| `]Q3`                 | GS1 QR code (FNC1 first position)                        |
+| `]Q5`                 | FNC1 second position (indicator not kept in `text`)      |
+| `]Q2` `]Q4` `]Q6`     | as above, with an ECI header (`text` is already decoded) |
+| `]C0` / `]C1` / `]C2` | Code 128 / GS1-128 / FNC1 second position                |
+
+Other barcodes report `]A0` (Code 39), `]G0` (Code 93), `]E0` (EAN-13, UPC), `]E4` (EAN-8), `]I0`/`]I1` (ITF) and `]F0` (Codabar). UPC `text` is not padded to 13 digits. GS1-128 can be read but not yet generated.
 
 ### Reading the module grid
 
@@ -225,6 +252,7 @@ const image = await decodePNG(new Uint8Array(await Bun.file('ticket.png').arrayB
 const qr = decodeQR(image)
 if (qr) {
   qr.text // 'https://…'
+  qr.symbology // ']Q1' (']Q3' for GS1)
   qr.bytes // Uint8Array of the raw payload
   qr.version // 1-40
   qr.ecc // 'L' | 'M' | 'Q' | 'H'
@@ -232,7 +260,7 @@ if (qr) {
   qr.corners // [topLeft, topRight, bottomRight, bottomLeft] in image pixels
 }
 
-const bar = decodeBarcode(image) // { kind: 'barcode', type: 'ean13', text: '5901234123457' }
+const bar = decodeBarcode(image) // { kind: 'barcode', type: 'ean13', text: '5901234123457', symbology: ']E0' }
 ```
 
 | Function                         | Returns                                                                               |
@@ -289,14 +317,14 @@ qrbar read ticket.png --json                       # type, text, version, corner
 cat ticket.png | qrbar read -                      # from stdin
 ```
 
-| Flag                                             | Meaning                                                                                               |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `-f, --format`                                   | `svg`, `png`, `terminal`, `unicode`, `ansi`, `compact`. Default: `terminal` on a TTY, otherwise `svg` |
-| `-o, --output`                                   | Write to a file; format inferred from `.svg`, `.png`, `.txt`                                          |
-| `--size`, `--border`, `--fg`, `--bg`, `--invert` | Appearance (`--fg`/`--bg` must be hex colours for PNG)                                                |
-| `--height`, `--no-text`                          | Barcode bar height and the printed text                                                               |
-| `--ecc`, `--boost-ecc`, `--min-version`, `--eci` | QR options                                                                                            |
-| `--checksum`                                     | Add a check character (Code 39, ITF)                                                                  |
+| Flag                                                       | Meaning                                                                                               |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `-f, --format`                                             | `svg`, `png`, `terminal`, `unicode`, `ansi`, `compact`. Default: `terminal` on a TTY, otherwise `svg` |
+| `-o, --output`                                             | Write to a file; format inferred from `.svg`, `.png`, `.txt`                                          |
+| `--size`, `--border`, `--fg`, `--bg`, `--invert`           | Appearance (`--fg`/`--bg` must be hex colours for PNG)                                                |
+| `--height`, `--no-text`                                    | Barcode bar height and the printed text                                                               |
+| `--ecc`, `--boost-ecc`, `--min-version`, `--eci`, `--fnc1` | QR options                                                                                            |
+| `--checksum`                                               | Add a check character (Code 39, ITF)                                                                  |
 
 PNG data is never written to a terminal; use `-o`. `qrbar read` accepts PNG files only. Exit codes: `0` success, `1` the data cannot be encoded or no code was found, `2` usage error.
 

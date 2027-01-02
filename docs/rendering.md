@@ -1,8 +1,6 @@
----
-title: Rendering
----
-{% raw %}
 # Rendering
+
+::: v-pre
 
 ## Rendering
 
@@ -69,4 +67,5 @@ In SVG output `logo.radius` rounds the square logo box, so use a square logo the
 qrbar url xerobi.com --dot-style classy-rounded --corner-style extra-rounded \
   --corner-color "#b00020" --bg "#fff4e6" --logo logo.png -o code.png
 ```
-{% endraw %}
+
+:::

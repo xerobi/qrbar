@@ -6,7 +6,18 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!dist", "!test/fixtures", "!bun.lock", "!coverage", "!docs"]
+    "includes": [
+      "**",
+      "!dist",
+      "!test/fixtures",
+      "!bun.lock",
+      "!coverage",
+      "!docs",
+      "docs/.vitepress/theme",
+      "docs/.vitepress/config.ts",
+      "!docs/.vitepress/dist",
+      "!docs/.vitepress/cache"
+    ]
   },
   "formatter": {
     "enabled": true,

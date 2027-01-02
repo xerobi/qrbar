@@ -23,6 +23,8 @@ export interface BarcodeScan {
   /** Decoded data. Start/stop characters and check characters are not included, except for
    *  EAN, UPC and ITF-14, whose check digit is part of the number. */
   readonly text: string
+  /** AIM symbology identifier, e.g. `]C1` for GS1-128 or `]E0` for EAN-13. */
+  readonly symbology: string
 }
 
 /** Options for `decodeBarcode`. */
@@ -45,7 +47,7 @@ export interface ReadBarcodeOptions {
  */
 type Runs = number[]
 
-type Hit = { type: BarcodeType; text: string; end: number }
+type Hit = { type: BarcodeType; text: string; end: number; symbology?: string }
 type Decoder = (runs: Runs, start: number) => Hit | null
 
 // --- Pattern matching -------------------------------------------------------------------
@@ -101,6 +103,20 @@ function runLengths(bits: string): number[] {
   return out
 }
 
+/** AIM identifiers. Code 128 overrides its entry when FNC1 says so. */
+const SYMBOLOGY: Record<BarcodeType, string> = {
+  code128: ']C0',
+  code39: ']A0',
+  code93: ']G0',
+  ean13: ']E0',
+  ean8: ']E4',
+  upca: ']E0',
+  upce: ']E0',
+  itf: ']I0',
+  itf14: ']I1',
+  codabar: ']F0',
+}
+
 // --- Code 128 ---------------------------------------------------------------------------
 
 const C128 = CODE128_PATTERNS.map(widthsOf)
@@ -129,15 +145,23 @@ function decodeCode128(runs: Runs, start: number): ReturnType<Decoder> {
   let set: 'A' | 'B' | 'C' = startCode === 103 ? 'A' : startCode === 104 ? 'B' : 'C'
   let shifted = false
   let text = ''
+  let symbology: string | undefined
   for (let i = 1; i < codes.length; i++) {
     const c = codes[i] as number
     const active: 'A' | 'B' | 'C' = shifted ? (set === 'A' ? 'B' : 'A') : set
     shifted = false
+    if (c === 102) {
+      // FNC1: first position marks GS1-128, second an application indicator, later it is GS
+      if (i === 1) symbology = ']C1'
+      else if (i === 2 && /^([A-Za-z]|\d\d)$/.test(text)) symbology = ']C2'
+      else text += '\x1d'
+      continue
+    }
     if (active === 'C') {
       if (c < 100) text += String(c).padStart(2, '0')
       else if (c === 100) set = 'B'
       else if (c === 101) set = 'A'
-      else if (c !== 102) return null
+      else return null
       continue
     }
     if (c < 96) {
@@ -146,11 +170,11 @@ function decodeCode128(runs: Runs, start: number): ReturnType<Decoder> {
     else if (c === 99) set = 'C'
     else if (c === 100 && active === 'A') set = 'B'
     else if (c === 101 && active === 'B') set = 'A'
-    else if (c === 102 || c === 96 || c === 97) {
-      // FNC1-3 carry no characters
+    else if (c === 96 || c === 97) {
+      // FNC2 and FNC3 carry no characters
     } else return null // FNC4 (extended ASCII) is not supported
   }
-  return text ? { type: 'code128', text, end: at + 7 } : null
+  return text ? { type: 'code128', text, end: at + 7, symbology } : null
 }
 
 // --- Narrow/wide symbologies ------------------------------------------------------------
@@ -467,20 +491,23 @@ function hasQuietZones(runs: Runs, start: number, end: number): boolean {
   return before >= minimum && after >= minimum
 }
 
+type Found = { type: BarcodeType; text: string; symbology: string; count: number }
+
 function decodeLine(
   runs: Runs,
   allowed: ReadonlySet<BarcodeType>,
-  found: Map<string, { type: BarcodeType; text: string; count: number }>,
+  found: Map<string, Found>,
 ): void {
   for (let i = 1; i < runs.length - 3; i += 2) {
     for (const { types, run } of DECODERS) {
       if (!types.some((t) => allowed.has(t))) continue
       const hit = run(runs, i)
       if (hit && allowed.has(hit.type) && hasQuietZones(runs, i, hit.end)) {
-        const key = `${hit.type}:${hit.text}`
+        const symbology = hit.symbology ?? SYMBOLOGY[hit.type]
+        const key = `${symbology}:${hit.type}:${hit.text}`
         const entry = found.get(key)
         if (entry) entry.count++
-        else found.set(key, { type: hit.type, text: hit.text, count: 1 })
+        else found.set(key, { type: hit.type, text: hit.text, symbology, count: 1 })
         return
       }
     }
@@ -488,7 +515,7 @@ function decodeLine(
 }
 
 function scan(bm: BitMatrix, allowed: ReadonlySet<BarcodeType>): BarcodeScan | null {
-  const found = new Map<string, { type: BarcodeType; text: string; count: number }>()
+  const found = new Map<string, Found>()
   const { width, height } = bm
   let lines = 0
   const horizontalStep = Math.max(1, Math.floor(height / 60))
@@ -508,12 +535,14 @@ function scan(bm: BitMatrix, allowed: ReadonlySet<BarcodeType>): BarcodeScan | n
   for (let x = Math.floor(verticalStep / 2); x < width; x += verticalStep)
     handle(lineRuns((y) => bm.get(x, y), height))
 
-  let best: { type: BarcodeType; text: string; count: number } | null = null
+  let best: Found | null = null
   for (const entry of found.values()) {
     const needed = lines <= 3 ? 1 : 2 // a real symbol is tall, so several lines agree
     if (entry.count >= needed && (!best || entry.count > best.count)) best = entry
   }
-  return best ? { kind: 'barcode', type: best.type, text: best.text } : null
+  return best
+    ? { kind: 'barcode', type: best.type, text: best.text, symbology: best.symbology }
+    : null
 }
 
 /**

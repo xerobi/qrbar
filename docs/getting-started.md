@@ -1,8 +1,6 @@
----
-title: Install
----
-{% raw %}
 # Install
+
+::: v-pre
 
 ## Install
 
@@ -32,4 +30,5 @@ const png = renderPNG('https://xerobi.com', { moduleSize: 8 })
 ```
 
 Every renderer accepts either an encoded symbol (from `encodeQR` / `encodeBarcode`) or plain text/bytes, which is encoded as a QR code for you.
-{% endraw %}
+
+:::

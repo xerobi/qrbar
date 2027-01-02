@@ -7,6 +7,7 @@ import {
   appendBits,
   MODE_INDICATOR,
   makeBytes,
+  makeFnc1,
   numCharCountBits,
   type Segment,
   textSegmenter,
@@ -56,6 +57,12 @@ export interface QrOptions {
    * @default false
    */
   eci?: boolean
+  /**
+   * Mark the symbol as GS1 (FNC1 in first position). Pass the raw element string, with ASCII 29
+   * (`\x1D`) after each variable-length field that is not last. The data is not validated.
+   * @default false
+   */
+  fnc1?: boolean
 }
 
 /** An encoded QR symbol. */
@@ -106,6 +113,7 @@ export function encodeQR(data: QrInput, options: QrOptions = {}): QrResult {
     maxVersion = MAX_VERSION,
     maskPattern = -1,
     eci = false,
+    fnc1 = false,
   } = options
 
   if (!(ecc in ECC_ORDINAL)) throw new RangeError(`ecc must be one of L, M, Q, H (got "${ecc}")`)
@@ -122,10 +130,10 @@ export function encodeQR(data: QrInput, options: QrOptions = {}): QrResult {
     throw new RangeError('Cannot encode empty data in a QR code')
   }
   if (typeof data === 'string') {
-    segmentsFor = textSegmenter(data, eci)
+    segmentsFor = textSegmenter(data, eci, fnc1)
   } else if (data && typeof data === 'object' && typeof data.length === 'number') {
     if (data.length === 0) throw new RangeError('Cannot encode empty data in a QR code')
-    const bytes = [makeBytes(toBytes(data))]
+    const bytes = [...(fnc1 ? [makeFnc1()] : []), makeBytes(toBytes(data))]
     segmentsFor = () => bytes
   } else {
     throw new TypeError(`Expected a string or byte array, got ${typeof data}`)

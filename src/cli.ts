@@ -79,6 +79,7 @@ QR options
       --boost-ecc        raise the level when it costs no extra size
       --min-version <n>  smallest symbol version (1-40)
       --eci              prefix a UTF-8 ECI header
+      --fnc1             mark as GS1 (separate variable-length fields with ASCII 29)
 
 Barcode options
       --checksum         add a check character (code39, itf)
@@ -141,6 +142,7 @@ const options = {
   'boost-ecc': flag,
   'min-version': str,
   eci: flag,
+  fnc1: flag,
   checksum: flag,
   json: flag,
   help: { type: 'boolean', short: 'h' },
@@ -435,6 +437,7 @@ async function run(argv: string[]): Promise<void> {
     boostEcc: v['boost-ecc'],
     minVersion: int(v['min-version'], '--min-version') ?? (v.logo ? 2 : undefined),
     eci: v.eci,
+    fnc1: v.fnc1,
   }
   const border = int(v.border, '--border')
   const size = int(v.size, '--size')

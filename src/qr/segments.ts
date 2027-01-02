@@ -8,7 +8,7 @@
  */
 
 /** Encoding mode of a QR data segment. */
-export type SegmentMode = 'numeric' | 'alphanumeric' | 'byte' | 'eci'
+export type SegmentMode = 'numeric' | 'alphanumeric' | 'byte' | 'eci' | 'fnc1'
 
 /** A run of data encoded in a single mode. */
 export interface Segment {
@@ -24,6 +24,7 @@ const MODE_INDICATOR: Readonly<Record<SegmentMode, number>> = {
   alphanumeric: 0x2,
   byte: 0x4,
   eci: 0x7,
+  fnc1: 0x5,
 }
 
 /** Character-count field widths for versions 1-9, 10-26 and 27-40. */
@@ -32,6 +33,7 @@ const COUNT_BITS: Readonly<Record<SegmentMode, readonly [number, number, number]
   alphanumeric: [9, 11, 13],
   byte: [8, 16, 16],
   eci: [0, 0, 0],
+  fnc1: [0, 0, 0],
 }
 
 const ALPHANUMERIC_CHARSET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:'
@@ -107,6 +109,17 @@ export function makeEciUtf8(): Segment {
   return { mode: 'eci', numChars: 0, bits }
 }
 
+/** The GS1 field separator (ASCII 29, "GS"). */
+const GS = '\x1d'
+
+/** In FNC1 mode, alphanumeric `%` stands for GS and `%%` for a literal percent sign. */
+const escapeFnc1 = (text: string) => text.replace(/%/g, '%%').replaceAll(GS, '%')
+
+/** FNC1 in first position: marks the data as GS1 element strings. */
+export function makeFnc1(): Segment {
+  return { mode: 'fnc1', numChars: 0, bits: [] }
+}
+
 /** Total encoded size in bits, or Infinity if a segment overflows its count field. */
 export function totalBits(segments: readonly Segment[], version: number): number {
   let result = 0
@@ -119,10 +132,11 @@ export function totalBits(segments: readonly Segment[], version: number): number
 }
 
 /** Encodes a whole string in the single most compact mode. */
-export function simpleSegments(text: string): Segment[] {
+export function simpleSegments(text: string, fnc1 = false): Segment[] {
   if (text === '') return []
   if (NUMERIC_REGEX.test(text)) return [makeNumeric(text)]
-  if (ALPHANUMERIC_REGEX.test(text)) return [makeAlphanumeric(text)]
+  const alphanumeric = fnc1 ? escapeFnc1(text) : text
+  if (ALPHANUMERIC_REGEX.test(alphanumeric)) return [makeAlphanumeric(alphanumeric)]
   return [makeBytes(utf8(text))]
 }
 
@@ -139,7 +153,7 @@ function utf8Length(codePoint: number): number {
  * Splits `text` into segments minimising the encoded size at the given version.
  * Costs are tracked in 1/6 bit units (numeric = 3.33 bits/char, alphanumeric = 5.5 bits/char).
  */
-export function optimalSegments(text: string, version: number): Segment[] {
+export function optimalSegments(text: string, version: number, fnc1 = false): Segment[] {
   const chars = Array.from(text)
   const n = chars.length
   if (n === 0) return []
@@ -152,7 +166,11 @@ export function optimalSegments(text: string, version: number): Segment[] {
     const ch = chars[i] as string
     const step = [
       utf8Length(ch.codePointAt(0) as number) * 8 * 6,
-      ALPHANUMERIC_CHARSET.includes(ch) ? 33 : Number.POSITIVE_INFINITY,
+      fnc1 && ch === '%'
+        ? 66 // escaped as %%
+        : ALPHANUMERIC_CHARSET.includes(ch) || (fnc1 && ch === GS)
+          ? 33
+          : Number.POSITIVE_INFINITY,
       ch >= '0' && ch <= '9' ? 20 : Number.POSITIVE_INFINITY,
     ] as const
 
@@ -200,7 +218,7 @@ export function optimalSegments(text: string, version: number): Segment[] {
       kind === 'numeric'
         ? makeNumeric(slice)
         : kind === 'alphanumeric'
-          ? makeAlphanumeric(slice)
+          ? makeAlphanumeric(fnc1 ? escapeFnc1(slice) : slice)
           : makeBytes(utf8(slice)),
     )
     start = end
@@ -212,18 +230,24 @@ export function optimalSegments(text: string, version: number): Segment[] {
  * Returns a function mapping a version to the cheapest segmentation of `text`.
  * Results are cached per character-count class (versions 1-9, 10-26, 27-40).
  */
-export function textSegmenter(text: string, eci: boolean): (version: number) => Segment[] {
-  const simple = simpleSegments(text)
+export function textSegmenter(
+  text: string,
+  eci: boolean,
+  fnc1 = false,
+): (version: number) => Segment[] {
+  const simple = simpleSegments(text, fnc1)
+  // Header order required by ISO/IEC 18004: ECI, then FNC1, then data.
+  const header = [...(eci ? [makeEciUtf8()] : []), ...(fnc1 ? [makeFnc1()] : [])]
   const cache: (Segment[] | undefined)[] = []
   return (version) => {
     const cls = versionClass(version)
     let optimal = cache[cls]
     if (!optimal) {
-      optimal = optimalSegments(text, version)
+      optimal = optimalSegments(text, version, fnc1)
       cache[cls] = optimal
     }
     const chosen = totalBits(optimal, version) <= totalBits(simple, version) ? optimal : simple
-    return eci ? [makeEciUtf8(), ...chosen] : chosen
+    return [...header, ...chosen]
   }
 }
 

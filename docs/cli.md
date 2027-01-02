@@ -1,8 +1,6 @@
----
-title: CLI
----
-{% raw %}
 # CLI
+
+::: v-pre
 
 ## CLI
 
@@ -33,14 +31,14 @@ qrbar read ticket.png --json                       # type, text, version, corner
 cat ticket.png | qrbar read -                      # from stdin
 ```
 
-| Flag                                             | Meaning                                                                                               |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `-f, --format`                                   | `svg`, `png`, `terminal`, `unicode`, `ansi`, `compact`. Default: `terminal` on a TTY, otherwise `svg` |
-| `-o, --output`                                   | Write to a file; format inferred from `.svg`, `.png`, `.txt`                                          |
-| `--size`, `--border`, `--fg`, `--bg`, `--invert` | Appearance (`--fg`/`--bg` must be hex colours for PNG)                                                |
-| `--height`, `--no-text`                          | Barcode bar height and the printed text                                                               |
-| `--ecc`, `--boost-ecc`, `--min-version`, `--eci` | QR options                                                                                            |
-| `--checksum`                                     | Add a check character (Code 39, ITF)                                                                  |
+| Flag                                                       | Meaning                                                                                               |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `-f, --format`                                             | `svg`, `png`, `terminal`, `unicode`, `ansi`, `compact`. Default: `terminal` on a TTY, otherwise `svg` |
+| `-o, --output`                                             | Write to a file; format inferred from `.svg`, `.png`, `.txt`                                          |
+| `--size`, `--border`, `--fg`, `--bg`, `--invert`           | Appearance (`--fg`/`--bg` must be hex colours for PNG)                                                |
+| `--height`, `--no-text`                                    | Barcode bar height and the printed text                                                               |
+| `--ecc`, `--boost-ecc`, `--min-version`, `--eci`, `--fnc1` | QR options                                                                                            |
+| `--checksum`                                               | Add a check character (Code 39, ITF)                                                                  |
 
 PNG data is never written to a terminal; use `-o`. `qrbar read` accepts PNG files only. Exit codes: `0` success, `1` the data cannot be encoded or no code was found, `2` usage error.
 
@@ -56,4 +54,5 @@ try {
   // RangeError: ean13: invalid check digit (expected 7, got 0)
 }
 ```
-{% endraw %}
+
+:::

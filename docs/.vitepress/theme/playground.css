@@ -1,0 +1,36 @@
+.playground label {
+  display: block;
+  margin-bottom: 12px;
+}
+.playground textarea,
+.playground select,
+.playground input[type="file"] {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg-soft);
+}
+.playground .check input {
+  margin-right: 8px;
+}
+.playground button {
+  color: var(--vp-c-brand-1);
+  font-weight: 500;
+}
+.playground pre {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.playground .problem {
+  color: var(--vp-c-danger-1);
+}
+.playground .symbol {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+.playground .symbol svg {
+  max-width: 100%;
+  height: auto;
+}

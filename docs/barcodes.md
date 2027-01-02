@@ -1,8 +1,6 @@
----
-title: Barcodes
----
-{% raw %}
 # Barcodes
+
+::: v-pre
 
 ## Barcodes
 
@@ -31,4 +29,5 @@ renderSVG(code, { height: 100 })
 Wrong length, unsupported characters or a bad check digit throw a `RangeError` that says what is wrong (for example Code 39 points you to Code 128 for lowercase).
 
 EAN and UPC symbols get the standard layout: extended guard bars and digits placed under each half, with the outer digits in the quiet zone. ITF-14 is encoded without bearer bars.
-{% endraw %}
+
+:::

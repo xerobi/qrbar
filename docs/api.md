@@ -1,8 +1,6 @@
----
-title: API reference
----
-{% raw %}
 # API reference
+
+::: v-pre
 
 ## BarcodeLabel
 
@@ -436,6 +434,12 @@ export interface QrOptions {
      * @default false
      */
     eci?: boolean;
+    /**
+     * Mark the symbol as GS1 (FNC1 in first position). Pass the raw element string, with ASCII 29
+     * (`\x1D`) after each variable-length field that is not last. The data is not validated.
+     * @default false
+     */
+    fnc1?: boolean;
 }
 ```
 
@@ -514,6 +518,8 @@ export interface BarcodeScan {
     /** Decoded data. Start/stop characters and check characters are not included, except for
      *  EAN, UPC and ITF-14, whose check digit is part of the number. */
     readonly text: string;
+    /** AIM symbology identifier, e.g. `]C1` for GS1-128 or `]E0` for EAN-13. */
+    readonly symbology: string;
 }
 ```
 
@@ -614,6 +620,11 @@ export interface QrScan {
     readonly kind: 'qr';
     /** Decoded text. Bytes that are not valid UTF-8 are read as ISO-8859-1, as the standard says. */
     readonly text: string;
+    /**
+     * AIM symbology identifier: `]Q1` plain, `]Q3` GS1 (FNC1 first position), `]Q5` FNC1 second
+     * position; `]Q2`, `]Q4`, `]Q6` are the same with an ECI header.
+     */
+    readonly symbology: string;
     /** The raw payload bytes. */
     readonly bytes: Uint8Array;
     /** Symbol version, 1-40. */
@@ -910,4 +921,5 @@ export declare function renderANSI(input: RenderInput, options?: TextOptions): s
  */
 export declare function renderUnicodeCompact(input: RenderInput, options?: CompactOptions): string;
 ```
-{% endraw %}
+
+:::

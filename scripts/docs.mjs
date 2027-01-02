@@ -1,4 +1,4 @@
-// Builds docs/ (GitHub Pages) from README.md and the JSDoc in dist/*.d.ts.
+// Writes the VitePress pages in docs/ from README.md and the JSDoc in dist/*.d.ts.
 // Run after `bun run build`.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 
@@ -12,9 +12,8 @@ const PAGES = {
   reading: ['Reading codes'],
   cli: ['CLI', 'Error handling'],
 }
-// Keeps GitHub Pages' Liquid from interpreting braces in code.
-const page = (title, body) =>
-  `---\ntitle: ${title}\n---\n{% raw %}\n# ${title}\n\n${body.trim()}\n{% endraw %}\n`
+// v-pre keeps Vue from interpreting braces in prose.
+const page = (title, body) => `# ${title}\n\n::: v-pre\n\n${body.trim()}\n\n:::\n`
 const slug = (h) =>
   h
     .toLowerCase()
@@ -31,8 +30,6 @@ for (const [file, names] of Object.entries(PAGES)) {
 }
 
 mkdirSync('docs', { recursive: true })
-writeFileSync('docs/_config.yml', 'title: qrbar\ntheme: jekyll-theme-primer\n')
-const index = []
 for (const [file, names] of Object.entries(PAGES)) {
   const title = names[0]
   const body = names
@@ -40,7 +37,6 @@ for (const [file, names] of Object.entries(PAGES)) {
     .join('\n')
     .replace(/\]\(#([\w-]+)\)/g, (m, a) => (anchors[a] ? `](${anchors[a]}.md#${a})` : m))
   writeFileSync(`docs/${file}.md`, page(title, body))
-  index.push(`- [${title}](${file}.md)`)
 }
 
 const entry = readFileSync('src/index.ts', 'utf8')
@@ -61,9 +57,4 @@ for (const file of readdirSync('dist', { recursive: true })
   }
 }
 writeFileSync('docs/api.md', page('API reference', api.join('\n\n')))
-index.push('- [API reference](api.md)')
-writeFileSync(
-  'docs/index.md',
-  page('qrbar', `${sections[0].replace(/^# .*\n/, '')}\n\n${index.join('\n')}`),
-)
-console.log(`docs: ${Object.keys(PAGES).length + 2} pages, ${api.length} API entries`)
+console.log(`docs: ${Object.keys(PAGES).length + 1} pages, ${api.length} API entries`)

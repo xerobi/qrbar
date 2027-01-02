@@ -32,6 +32,11 @@ export interface QrScan {
   readonly kind: 'qr'
   /** Decoded text. Bytes that are not valid UTF-8 are read as ISO-8859-1, as the standard says. */
   readonly text: string
+  /**
+   * AIM symbology identifier: `]Q1` plain, `]Q3` GS1 (FNC1 first position), `]Q5` FNC1 second
+   * position; `]Q2`, `]Q4`, `]Q6` are the same with an ECI header.
+   */
+  readonly symbology: string
   /** The raw payload bytes. */
   readonly bytes: Uint8Array
   /** Symbol version, 1-40. */
@@ -223,11 +228,16 @@ function decodeBytes(bytes: Uint8Array, label: string | null): string {
   }
 }
 
-function parseData(data: Uint8Array, version: number): { text: string; bytes: Uint8Array } | null {
+function parseData(
+  data: Uint8Array,
+  version: number,
+): { text: string; bytes: Uint8Array; symbology: string } | null {
   const reader = new BitReader(data)
   const pieces: string[] = []
   const raw: number[] = []
   let eci: string | null = null
+  let hasEci = false
+  let fnc1: 0 | 1 | 2 = 0
   const modeName: Record<number, SegmentMode> = { 1: 'numeric', 2: 'alphanumeric', 4: 'byte' }
 
   while (reader.remaining >= 4) {
@@ -241,15 +251,20 @@ function parseData(data: Uint8Array, version: number): { text: string; bytes: Ui
         designator = ((designator & 0x3f) << 8) | reader.read(8)
       else designator = ((designator & 0x1f) << 16) | reader.read(16)
       eci = ECI_LABELS[designator] ?? null
+      hasEci = true
       continue
     }
     if (mode === 3) {
       reader.read(16) // structured append header
       continue
     }
-    if (mode === 5) continue // FNC1 (first position)
+    if (mode === 5) {
+      fnc1 = 1
+      continue
+    }
     if (mode === 9) {
-      reader.read(8) // FNC1 (second position) application indicator
+      reader.read(8) // application indicator, not part of the text
+      fnc1 = 2
       continue
     }
     if (mode === 8) {
@@ -310,6 +325,7 @@ function parseData(data: Uint8Array, version: number): { text: string; bytes: Ui
         if (v >= 45) return null
         text += ALPHANUMERIC[v] as string
       }
+      if (fnc1) text = text.replace(/%%|%/g, (m) => (m === '%%' ? '%' : '\x1d'))
       pieces.push(text)
       for (const ch of text) raw.push(ch.charCodeAt(0))
     } else {
@@ -320,7 +336,12 @@ function parseData(data: Uint8Array, version: number): { text: string; bytes: Ui
       pieces.push(decodeBytes(bytes, eci))
     }
   }
-  return { text: pieces.join(''), bytes: Uint8Array.from(raw) }
+  const modifier = [1, 3, 5][fnc1] as number
+  return {
+    text: pieces.join(''),
+    bytes: Uint8Array.from(raw),
+    symbology: `]Q${modifier + (hasEci ? 1 : 0)}`,
+  }
 }
 
 // --- Decoding a sampled grid ------------------------------------------------------------
@@ -357,7 +378,9 @@ function readVersion(grid: Uint8Array, dim: number): number | null {
 function decodeGrid(
   grid: Uint8Array,
   version: number,
-): { text: string; bytes: Uint8Array; ecc: number; mask: number; corrected: number } | null {
+):
+  | (NonNullable<ReturnType<typeof parseData>> & { ecc: number; mask: number; corrected: number })
+  | null {
   const dim = version * 4 + 17
   const format = readFormat(grid, dim)
   if (!format) return null
@@ -513,6 +536,7 @@ function tryDecode(bm: BitMatrix, triple: ReturnType<typeof findTriples>[number]
       return {
         kind: 'qr',
         text: result.text,
+        symbology: result.symbology,
         bytes: result.bytes,
         version,
         ecc: ECC_BY_ORDINAL[result.ecc] as QrEcc,

@@ -1,8 +1,6 @@
----
-title: Reading codes
----
-{% raw %}
 # Reading codes
+
+::: v-pre
 
 ## Reading codes
 
@@ -20,6 +18,7 @@ const image = await decodePNG(new Uint8Array(await Bun.file('ticket.png').arrayB
 const qr = decodeQR(image)
 if (qr) {
   qr.text // 'https://…'
+  qr.symbology // ']Q1' (']Q3' for GS1)
   qr.bytes // Uint8Array of the raw payload
   qr.version // 1-40
   qr.ecc // 'L' | 'M' | 'Q' | 'H'
@@ -27,7 +26,7 @@ if (qr) {
   qr.corners // [topLeft, topRight, bottomRight, bottomLeft] in image pixels
 }
 
-const bar = decodeBarcode(image) // { kind: 'barcode', type: 'ean13', text: '5901234123457' }
+const bar = decodeBarcode(image) // { kind: 'barcode', type: 'ean13', text: '5901234123457', symbology: ']E0' }
 ```
 
 | Function                         | Returns                                                                               |
@@ -54,4 +53,5 @@ const bar = decodeBarcode(image) // { kind: 'barcode', type: 'ean13', text: '590
 **Speed.** A frame containing a code is typically read in a few milliseconds. A frame with no code costs more, roughly 25-300 ms at 640-1280 px with `upscale: false` (the retry ladder for tiny codes multiplies that), so for live scanning pass `{ upscale: false }` and sample a few frames per second.
 
 **Accuracy.** On 719 images of codes produced by independent encoders (segno, zxing-cpp) and degraded in 21 ways, the QR reader decoded 708 (98.5%) with no wrong results; zxing-cpp decoded 683 of the same set. On 200 barcode images (zxing-cpp, python-barcode) it decoded 194 (97%) with no wrong results. It never returned a result for 183 images of noise, stripes and checkerboards, nor when QR codes were fed to the barcode reader and the reverse. Treat these as a guide, not a guarantee: the reader is solid but less battle-tested than ZXing, and the remaining failures are extreme cases (strong warping combined with noise, codes under 2 pixels per module, large areas painted over).
-{% endraw %}
+
+:::

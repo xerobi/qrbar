@@ -1,8 +1,6 @@
----
-title: QR codes
----
-{% raw %}
 # QR codes
+
+::: v-pre
 
 ## QR codes
 
@@ -26,10 +24,37 @@ Input can be a string, a `Uint8Array`, or an array of integers 0-255. Strings ar
 | `minVersion` / `maxVersion` | `1` / `40` | Bound the symbol size                                                                          |
 | `maskPattern`               | `-1`       | Force a mask 0-7, or `-1` to pick the best automatically                                       |
 | `eci`                       | `false`    | Prefix a UTF-8 ECI header. Helps some scanners with non-ASCII text; some old ones mishandle it |
+| `fnc1`                      | `false`    | Mark the symbol as GS1 (FNC1 in first position); see below                                     |
 
 Data that does not fit throws a `RangeError` explaining how many bits it needs. Empty input also throws, because a QR code with no content cannot be scanned.
 
 **Compact encoding.** Text is split into numeric, alphanumeric and byte segments with a dynamic-programming search, so a URL with a long order number, or text with long digit runs, can fit a smaller version than single-mode encoding (for example 33x33 instead of 37x37). The result is never larger than encoding in a single mode.
+
+### GS1 (FNC1)
+
+Pass `fnc1: true` with a raw GS1 element string: application identifiers and values, with ASCII 29 (`\x1D`, "GS") after each variable-length field that is not the last one.
+
+```ts
+const raw = '010950600013435210ABC123\x1d21XYZ' // GTIN, batch, serial
+const qr = encodeQR(raw, { fnc1: true })
+```
+
+qrbar does not build or validate element strings; use a GS1 library for that. When reading, `symbology` is the AIM identifier, and GS1 parsers usually take it in front of the text:
+
+```ts
+const scan = decodeQR(image)
+if (scan?.symbology === ']Q3') parseScanData(scan.symbology + scan.text) // your GS1 parser
+```
+
+| `symbology`           | Meaning                                                  |
+| --------------------- | -------------------------------------------------------- |
+| `]Q1`                 | plain QR code                                            |
+| `]Q3`                 | GS1 QR code (FNC1 first position)                        |
+| `]Q5`                 | FNC1 second position (indicator not kept in `text`)      |
+| `]Q2` `]Q4` `]Q6`     | as above, with an ECI header (`text` is already decoded) |
+| `]C0` / `]C1` / `]C2` | Code 128 / GS1-128 / FNC1 second position                |
+
+Other barcodes report `]A0` (Code 39), `]G0` (Code 93), `]E0` (EAN-13, UPC), `]E4` (EAN-8), `]I0`/`]I1` (ITF) and `]F0` (Codabar). UPC `text` is not padded to 13 digits. GS1-128 can be read but not yet generated.
 
 ### Reading the module grid
 
@@ -77,4 +102,5 @@ renderSVG(payload.vcard({ firstName: 'Anis', lastName: 'Rahman', phones: ['+8801
 | `payload.epc({ name, iban, bic?, amount?, remittance?, reference?, info? })`                                                         | SEPA "GiroCode"        | IBAN checksum validated; euros only                                                                     |
 
 Invalid input throws a `RangeError` with a specific message (bad email, out-of-range latitude, wrong IBAN checksum, ...).
-{% endraw %}
+
+:::
